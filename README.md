@@ -1,0 +1,31 @@
+# ttl-explorer
+
+[![PyPI - Version](https://img.shields.io/pypi/v/ttl-explorer.svg)](https://pypi.org/project/ttl-explorer)
+[![PyPI - Python Version](https://img.shields.io/pypi/pyversions/ttl-explorer.svg)](https://pypi.org/project/ttl-explorer)
+
+-----
+
+## Table of Contents
+
+- [Installation](#installation)
+- [License](#license)
+
+## Installation
+
+```console
+pip install ttl-explorer
+```
+
+## Explore a graph
+
+```console
+python -m ttl_explorer graph.ttl
+```
+
+This writes `graph.html` beside the input. Open that file in a browser to explore the graph offline. Use `--open` to launch your default browser after generating it, `-o path/to/view.html` to choose the output, or `--force` to replace an existing output. The installed `ttl-explorer` command accepts the same options.
+
+Python module names use underscores, so the module invocation is `python -m ttl_explorer`.
+
+## License
+
+`ttl-explorer` is distributed under the terms of the [MIT](https://spdx.org/licenses/MIT.html) license.

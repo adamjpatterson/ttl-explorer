@@ -1,0 +1,97 @@
+"""End-to-end checks for the installed module interface and HTML artifact."""
+
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from ttl_explorer.__main__ import main
+
+
+SAMPLE = '''@prefix ex: <https://example.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+ex:alice rdfs:label "Alice" ; ex:knows ex:bob .
+ex:bob rdfs:label "Bob" .
+'''
+
+
+class ExplorerTests(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.root = Path(self.directory.name)
+        self.source = self.root / 'graph.ttl'
+        self.source.write_text(SAMPLE, encoding='utf-8')
+
+    def run_module(self, *args):
+        env = os.environ.copy()
+        env['PYTHONPATH'] = str(Path(__file__).resolve().parents[1] / 'src')
+        return subprocess.run(
+            [sys.executable, '-m', 'ttl_explorer', *map(str, args)],
+            capture_output=True, text=True, env=env, check=False,
+        )
+
+    def test_module_generates_complete_offline_viewer(self):
+        result = self.run_module(self.source)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        output = self.source.with_suffix('.html')
+        self.assertEqual(result.stdout.strip(), str(output))
+        html = output.read_text(encoding='utf-8')
+        self.assertIn('Offline explorer', html)
+        self.assertNotIn('__GRAPH_DATA__', html)
+        payload = json.loads(re.search(
+            r'<script id="data" type="application/json">(.*?)</script>', html, re.S,
+        ).group(1))
+        self.assertEqual(payload['title'], 'graph')
+        self.assertEqual(len(payload['edges']), 3)
+        self.assertEqual({node['label'] for node in payload['nodes'] if node['kind'] != 'Literal'}, {'Alice', 'Bob'})
+        self.assertEqual(len(payload['nodes']), 4)
+
+    def test_existing_output_requires_force(self):
+        output = self.root / 'custom.html'
+        output.write_text('keep', encoding='utf-8')
+        result = self.run_module(self.source, '-o', output)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(output.read_text(encoding='utf-8'), 'keep')
+        result = self.run_module(self.source, '-o', output, '--force')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('Alice', output.read_text(encoding='utf-8'))
+
+    def test_input_cannot_be_overwritten(self):
+        original = self.source.read_bytes()
+        result = self.run_module(self.source, '-o', self.source, '--force')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.source.read_bytes(), original)
+
+    def test_invalid_and_empty_graphs_do_not_create_output(self):
+        for turtle in ('not valid turtle', ''):
+            with self.subTest(turtle=turtle):
+                self.source.write_text(turtle, encoding='utf-8')
+                result = self.run_module(self.source)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(self.source.with_suffix('.html').exists())
+
+    def test_script_like_label_is_embedded_as_data(self):
+        self.source.write_text(
+            '@prefix ex: <https://example.org/> .\n'
+            'ex:a ex:name "</script><script>alert(1)</script>" .\n', encoding='utf-8',
+        )
+        result = self.run_module(self.source)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        html = self.source.with_suffix('.html').read_text(encoding='utf-8')
+        self.assertNotIn('</script><script>alert(1)', html)
+        self.assertIn('\\u003c/script\\u003e', html)
+
+    def test_open_launches_generated_file(self):
+        with patch('ttl_explorer.__main__.webbrowser.open') as browser:
+            self.assertEqual(main([str(self.source), '--open']), 0)
+        browser.assert_called_once_with(self.source.with_suffix('.html').as_uri())
+
+
+if __name__ == '__main__':
+    unittest.main()
