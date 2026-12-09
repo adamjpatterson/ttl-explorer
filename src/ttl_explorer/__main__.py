@@ -78,7 +78,7 @@ def main(argv=None):
         html = render(graph, source.stem)
         with output.open('w' if args.force else 'x', encoding='utf-8') as stream:
             stream.write(html)
-    except Exception as exc:
+    except (OSError, ValueError, SyntaxError) as exc:
         print('ttl-explorer: {}'.format(exc), file=sys.stderr)
         return 1
     print(output.resolve())
