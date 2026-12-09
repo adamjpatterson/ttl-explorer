@@ -43,7 +43,7 @@ class ExplorerTests(unittest.TestCase):
         output = self.source.with_suffix('.html')
         self.assertEqual(result.stdout.strip(), str(output))
         html = output.read_text(encoding='utf-8')
-        self.assertIn('Offline explorer', html)
+        self.assertNotIn('Offline explorer', html)
         self.assertNotIn('__GRAPH_DATA__', html)
         payload = json.loads(re.search(
             r'<script id="data" type="application/json">(.*?)</script>', html, re.S,
@@ -131,6 +131,7 @@ nodeText.value = 'label'; nodeText.dispatchEvent(new Event('change'));
 const labelOnly = [...document.querySelectorAll('#viewport .node tspan')].some(t => t.textContent === 'Alice') &&
   ![...document.querySelectorAll('#viewport .node tspan')].some(t => t.textContent === 'ex:alice');
 const passed = window.graphCounts.nodes === 4 && settingsPlaced && largerText && settings.open && both && nameOnly && labelOnly &&
+  document.getElementById('summary').textContent === '4 nodes · 3 relationships' &&
   document.querySelector('aside > #status') !== null &&
   document.getElementById('status').textContent.includes('edges visible') &&
   Math.abs(document.getElementById('export').getBoundingClientRect().x - exportX) < 1 &&

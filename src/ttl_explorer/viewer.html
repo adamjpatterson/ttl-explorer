@@ -113,7 +113,7 @@ function sizeExport(clone){
 }
 $('export').addEventListener('click',()=>{if(!shown.length)return;const clone=svg.cloneNode(true);clone.querySelector('#viewport').removeAttribute('transform');for(const text of clone.querySelectorAll('.node text')){text.setAttribute('font-size',shown.length>500?9:13);text.style.display=''}const style=element('style',{},'.edge{stroke:#b8c4d4;fill:none}text{font-family:system-ui,sans-serif;fill:#172033}');clone.prepend(style);sizeExport(clone);const desc=element('desc',{},`${shown.length} nodes and ${shownEdges.length} edges from ${data.title}`);clone.prepend(desc);const url=URL.createObjectURL(new Blob([xmlSafeText(new XMLSerializer().serializeToString(clone))],{type:'image/svg+xml'})),a=document.createElement('a');a.href=url;a.download='knowledge-graph-view.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 document.title=data.title;$('heading').textContent=data.title;
-$('summary').textContent=`${nodes.length.toLocaleString()} nodes · ${edges.length.toLocaleString()} relationships · Offline explorer`;
+$('summary').textContent=`${nodes.length.toLocaleString()} nodes · ${edges.length.toLocaleString()} relationships`;
 const kinds=[...new Set(nodes.map(n=>n.kind))].filter(k=>k!=='Literal').slice(0,6);
 for(const kind of kinds){const span=document.createElement('span');span.textContent=kind;span.style.setProperty('--c',nodes.find(n=>n.kind===kind).color);$('legend').append(span)}
 window.addEventListener('resize',fit);
