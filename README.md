@@ -24,6 +24,8 @@ python -m ttl_explorer graph.ttl
 
 This writes `graph.html` beside the input. Open that file in a browser to explore the graph offline. Use `--open` to launch your default browser after generating it, `-o path/to/view.html` to choose the output, or `--force` to replace an existing output. The installed `ttl-explorer` command accepts the same options.
 
+The viewer shows each node's RDF name and human-readable label by default. Use the **Node text** menu to show only names or only labels. The selected setting also applies to SVG exports.
+
 Python module names use underscores, so the module invocation is `python -m ttl_explorer`.
 
 ## License
