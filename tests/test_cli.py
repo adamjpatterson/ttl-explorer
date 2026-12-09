@@ -106,6 +106,7 @@ class ExplorerTests(unittest.TestCase):
         html = output.read_text(encoding='utf-8')
         probe = '''<script>
 const searchBox = document.getElementById('search');
+const exportX = document.getElementById('export').getBoundingClientRect().x;
 searchBox.value = 'Alice';
 searchBox.dispatchEvent(new Event('input'));
 const result = document.querySelector('#results button');
@@ -121,6 +122,9 @@ nodeText.value = 'label'; nodeText.dispatchEvent(new Event('change'));
 const labelOnly = [...document.querySelectorAll('#viewport .node tspan')].some(t => t.textContent === 'Alice') &&
   ![...document.querySelectorAll('#viewport .node tspan')].some(t => t.textContent === 'ex:alice');
 const passed = window.graphCounts.nodes === 4 && both && nameOnly && labelOnly &&
+  document.querySelector('aside > #status') !== null &&
+  document.getElementById('status').textContent.includes('edges visible') &&
+  Math.abs(document.getElementById('export').getBoundingClientRect().x - exportX) < 1 &&
   document.querySelectorAll('#viewport .node').length > 0 &&
   document.getElementById('details').textContent.includes('Alice') &&
   document.getElementById('mode').value === 'neighbors';
