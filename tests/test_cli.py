@@ -142,7 +142,7 @@ const passed = window.graphCounts.nodes === 4 && settingsPlaced && settings.open
     !row.querySelector('.fact-target') &&
     !row.querySelector('b').textContent.includes('"Alice"') &&
     row.querySelector('pre').textContent === '"Alice"') &&
-  document.querySelector('#arrow').getAttribute('markerWidth') === '8' &&
+  document.querySelector('#arrow').getAttribute('markerWidth') === '5' &&
   document.querySelector('#details .fact-direction').getBoundingClientRect().height > 14 &&
   document.getElementById('mode').value === 'neighbors';
 const bob = [...document.querySelectorAll('#viewport .node')].find(
