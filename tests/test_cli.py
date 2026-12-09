@@ -51,6 +51,7 @@ class ExplorerTests(unittest.TestCase):
         self.assertEqual(payload['title'], 'graph')
         self.assertEqual(len(payload['edges']), 3)
         self.assertEqual({node['label'] for node in payload['nodes'] if node['kind'] != 'Literal'}, {'Alice', 'Bob'})
+        self.assertEqual({node['name'] for node in payload['nodes'] if node['kind'] != 'Literal'}, {'ex:alice', 'ex:bob'})
         self.assertEqual(len(payload['nodes']), 4)
 
     def test_existing_output_requires_force(self):
@@ -109,7 +110,17 @@ searchBox.value = 'Alice';
 searchBox.dispatchEvent(new Event('input'));
 const result = document.querySelector('#results button');
 if (result) result.click();
-const passed = window.graphCounts.nodes === 4 &&
+const selectedNode = [...document.querySelectorAll('#viewport .node')].find(
+  node => node.querySelector('title').textContent.includes('ex:alice'));
+const both = selectedNode && [...selectedNode.querySelectorAll('tspan')].map(t => t.textContent).join('|') === 'ex:alice|Alice';
+const nodeText = document.getElementById('nodeText');
+nodeText.value = 'name'; nodeText.dispatchEvent(new Event('change'));
+const nameOnly = [...document.querySelectorAll('#viewport .node tspan')].some(t => t.textContent === 'ex:alice') &&
+  ![...document.querySelectorAll('#viewport .node tspan')].some(t => t.textContent === 'Alice');
+nodeText.value = 'label'; nodeText.dispatchEvent(new Event('change'));
+const labelOnly = [...document.querySelectorAll('#viewport .node tspan')].some(t => t.textContent === 'Alice') &&
+  ![...document.querySelectorAll('#viewport .node tspan')].some(t => t.textContent === 'ex:alice');
+const passed = window.graphCounts.nodes === 4 && both && nameOnly && labelOnly &&
   document.querySelectorAll('#viewport .node').length > 0 &&
   document.getElementById('details').textContent.includes('Alice') &&
   document.getElementById('mode').value === 'neighbors';

@@ -28,7 +28,9 @@ def graph_data(graph, title):
         color = '#a3a3a3' if literal else PALETTE[int.from_bytes(hashlib.sha256(group.encode()).digest()[:4], 'big') % len(PALETTE)]
         labels = sorted(str(label) for label in graph.objects(term, RDFS.label))
         label = term.n3() if literal else labels[0] if labels else term.n3(graph.namespace_manager)
-        nodes.append(dict(id=ids[term], label=label, term=term.n3(), kind=kind, group=group, color=color))
+        name = 'Literal' if literal else term.n3(graph.namespace_manager)
+        nodes.append(dict(id=ids[term], name=name, label=label, term=term.n3(),
+                          kind=kind, group=group, color=color))
     groups = sorted({node['group'] for node in nodes})
     populations = Counter(node['group'] for node in nodes)
     radius = max(1000, len(groups) * 55, 64 * math.sqrt(max(populations.values(), default=1)))
