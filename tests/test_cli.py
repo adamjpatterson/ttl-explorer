@@ -70,6 +70,15 @@ class ExplorerTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(self.source.read_bytes(), original)
 
+    def test_hard_link_output_cannot_overwrite_input(self):
+        output = self.root / 'linked.html'
+        os.link(self.source, output)
+        original = self.source.read_bytes()
+        result = self.run_module(self.source, '-o', output, '--force')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('overwrite the input', result.stderr)
+        self.assertEqual(self.source.read_bytes(), original)
+
     def test_invalid_and_empty_graphs_do_not_create_output(self):
         for turtle in ('not valid turtle', ''):
             with self.subTest(turtle=turtle):
@@ -77,6 +86,20 @@ class ExplorerTests(unittest.TestCase):
                 result = self.run_module(self.source)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertFalse(self.source.with_suffix('.html').exists())
+
+    def test_disconnected_graph_is_exported_without_dropping_components(self):
+        self.source.write_text(
+            '@prefix ex: <https://example.org/> .\n'
+            'ex:a ex:p ex:b .\nex:c ex:p ex:d .\n', encoding='utf-8',
+        )
+        result = self.run_module(self.source)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        html = self.source.with_suffix('.html').read_text(encoding='utf-8')
+        payload = json.loads(re.search(
+            r'<script id="data" type="application/json">(.*?)</script>', html, re.S,
+        ).group(1))
+        self.assertEqual(len(payload['nodes']), 4)
+        self.assertEqual(len(payload['edges']), 2)
 
     def test_script_like_label_is_embedded_as_data(self):
         self.source.write_text(
