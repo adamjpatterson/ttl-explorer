@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -91,6 +92,40 @@ class ExplorerTests(unittest.TestCase):
         with patch('ttl_explorer.__main__.webbrowser.open') as browser:
             self.assertEqual(main([str(self.source), '--open']), 0)
         browser.assert_called_once_with(self.source.with_suffix('.html').as_uri())
+
+    def test_unexpected_error_is_not_hidden(self):
+        with patch('ttl_explorer.__main__.render', side_effect=RuntimeError('internal bug')):
+            with self.assertRaisesRegex(RuntimeError, 'internal bug'):
+                main([str(self.source)])
+
+    @unittest.skipUnless(shutil.which('google-chrome') or shutil.which('chromium'), 'Chrome is unavailable')
+    def test_file_url_renders_and_selection_works_in_browser(self):
+        self.assertEqual(self.run_module(self.source).returncode, 0)
+        output = self.source.with_suffix('.html')
+        html = output.read_text(encoding='utf-8')
+        probe = '''<script>
+const searchBox = document.getElementById('search');
+searchBox.value = 'Alice';
+searchBox.dispatchEvent(new Event('input'));
+const result = document.querySelector('#results button');
+if (result) result.click();
+const passed = window.graphCounts.nodes === 4 &&
+  document.querySelectorAll('#viewport .node').length > 0 &&
+  document.getElementById('details').textContent.includes('Alice') &&
+  document.getElementById('mode').value === 'neighbors';
+document.body.setAttribute('data-browser-test', passed ? 'pass' : 'fail');
+</script>'''
+        output.write_text(html.replace('</body>', probe + '</body>'), encoding='utf-8')
+        chrome = shutil.which('google-chrome') or shutil.which('chromium')
+        result = subprocess.run(
+            [chrome, '--headless', '--no-sandbox', '--disable-gpu',
+             '--disable-dev-shm-usage', '--disable-background-networking',
+             '--user-data-dir=' + str(self.root / 'chrome-profile'),
+             '--virtual-time-budget=1000', '--dump-dom', output.as_uri()],
+            capture_output=True, text=True, timeout=30, check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr[-2000:])
+        self.assertIn('data-browser-test="pass"', result.stdout)
 
 
 if __name__ == '__main__':
