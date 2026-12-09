@@ -76,8 +76,96 @@ class ExplorerTests(unittest.TestCase):
         original = self.source.read_bytes()
         result = self.run_module(self.source, '-o', output, '--force')
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn('overwrite the input', result.stderr)
+        self.assertIn('overwrite an input file', result.stderr)
         self.assertEqual(self.source.read_bytes(), original)
+
+    def test_module_directory_unions_catalog_and_direct_children(self):
+        self.source.write_text('<urn:catalog> <urn:subject> <urn:topic> .\n', encoding='utf-8')
+        modules = self.root / '.knowledge'
+        modules.mkdir()
+        (modules / 'a.ttl').write_text(
+            '<urn:topic> <urn:related> <urn:other> .\n', encoding='utf-8',
+        )
+        (modules / 'b.ttl').write_text(
+            '@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n'
+            '<urn:other> <urn:value> "01"^^xsd:integer .\n', encoding='utf-8',
+        )
+        (modules / 'ignore.txt').write_text('<urn:x> <urn:y> <urn:z> .', encoding='utf-8')
+        nested = modules / 'nested'
+        nested.mkdir()
+        (nested / 'ignore.ttl').write_text('<urn:x> <urn:y> <urn:z> .', encoding='utf-8')
+        result = self.run_module(self.source, '--module-dir', '.knowledge')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        html = self.source.with_suffix('.html').read_text(encoding='utf-8')
+        data = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>',
+                                    html, re.S).group(1))
+        self.assertEqual(len(data['edges']), 3)
+        self.assertEqual(data['title'], 'graph')
+        self.assertIn('"01"^^<http://www.w3.org/2001/XMLSchema#integer>',
+                      {node['term'] for node in data['nodes']})
+        self.assertIn('<urn:catalog>', {node['term'] for node in data['nodes']})
+
+    def test_module_directory_keeps_blank_nodes_separate_and_deduplicates_input(self):
+        modules = self.root / 'modules'
+        modules.mkdir()
+        self.source = modules / 'graph.ttl'
+        self.source.write_text('<urn:root> <urn:child> _:same .\n', encoding='utf-8')
+        (modules / 'other.ttl').write_text(
+            '<urn:root> <urn:child> _:same .\n', encoding='utf-8',
+        )
+        result = self.run_module(self.source, '--module-dir', '.')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        html = self.source.with_suffix('.html').read_text(encoding='utf-8')
+        data = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>',
+                                    html, re.S).group(1))
+        self.assertEqual(len(data['edges']), 2)
+        self.assertEqual(len([node for node in data['nodes'] if node['term'].startswith('_:')]), 2)
+        result = self.run_module(self.source, '--module-dir', '.', '--force')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.source.with_suffix('.html').read_text(encoding='utf-8'), html)
+
+    def test_module_union_preserves_numeric_spellings_and_deduplicates_shared_triples(self):
+        self.source.write_text('<urn:a> <urn:p> <urn:b> .\n', encoding='utf-8')
+        modules = self.root / 'modules'
+        modules.mkdir()
+        (modules / 'values.ttl').write_text(
+            '<urn:a> <urn:p> <urn:b>, 01, +1 .\n', encoding='utf-8',
+        )
+        result = self.run_module(self.source, '--module-dir', modules)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        html = self.source.with_suffix('.html').read_text(encoding='utf-8')
+        data = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>',
+                                    html, re.S).group(1))
+        self.assertEqual(len(data['edges']), 3)
+        terms = {node['term'] for node in data['nodes']}
+        self.assertIn('"01"^^<http://www.w3.org/2001/XMLSchema#integer>', terms)
+        self.assertIn('"+1"^^<http://www.w3.org/2001/XMLSchema#integer>', terms)
+
+    def test_module_directory_requires_direct_turtle_files(self):
+        modules = self.root / 'modules'
+        result = self.run_module(self.source, '--module-dir', modules)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(self.source.with_suffix('.html').exists())
+        modules.mkdir()
+        (modules / 'nested').mkdir()
+        (modules / 'nested' / 'only.ttl').write_text('<urn:a> <urn:b> <urn:c> .', encoding='utf-8')
+        result = self.run_module(self.source, '--module-dir', modules)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('no .ttl files', result.stderr)
+        self.assertFalse(self.source.with_suffix('.html').exists())
+
+    def test_module_output_alias_is_protected(self):
+        modules = self.root / 'modules'
+        modules.mkdir()
+        module = modules / 'part.ttl'
+        module.write_text('<urn:a> <urn:b> <urn:c> .', encoding='utf-8')
+        output = self.root / 'linked.html'
+        os.link(module, output)
+        original = module.read_bytes()
+        result = self.run_module(self.source, '--module-dir', modules,
+                                 '-o', output, '--force')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(module.read_bytes(), original)
 
     def test_invalid_and_empty_graphs_do_not_create_output(self):
         for turtle in ('not valid turtle', ''):

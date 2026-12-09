@@ -5,6 +5,7 @@ This package turns a local Turtle file into a self-contained HTML graph explorer
 ## Layout
 
 - `src/ttl_explorer/__main__.py` implements the CLI, RDF conversion, and HTML generation.
+- `src/ttl_explorer/graph_io.py` loads Turtle files, preserving literal spellings and file-local blank nodes.
 - `src/ttl_explorer/viewer.html` is the offline browser viewer. Keep it self-contained; generated files must work from `file://` without a server or network connection.
 - `tests/test_cli.py` covers the command and its generated artifact.
 - `pyproject.toml` declares the `ttl-explorer` console command and includes the HTML asset in wheels.
@@ -15,5 +16,6 @@ This package turns a local Turtle file into a self-contained HTML graph explorer
 - Run `PYTHONPATH=src python -m unittest discover -s tests -v` after changing code or the viewer.
 - When changing packaging, build a wheel and verify that it contains `ttl_explorer/viewer.html` and the console entry point.
 - Keep output local and offline. Preserve the default `INPUT.html` name, explicit `--open` browser launch, and protection against overwriting input or existing output without `--force`.
+- `--module-dir` includes the input file plus direct-child `.ttl` files from a directory resolved beside the input. Do not recurse or silently include non-Turtle files. Protect every input from output aliases, including hard links.
 - Escape graph data when embedding it in HTML. Treat Turtle labels and identifiers as untrusted content.
 - Support the Python versions declared in `pyproject.toml`; avoid syntax and standard library APIs unavailable on Python 3.8.
