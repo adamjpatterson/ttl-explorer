@@ -71,7 +71,7 @@ def main(argv=None):
     try:
         if not source.is_file():
             raise ValueError('Input is not a local file: {}'.format(source))
-        if source.resolve() == output.resolve():
+        if source.resolve() == output.resolve() or (output.exists() and output.samefile(source)):
             raise ValueError('Output would overwrite the input file')
         graph = Graph()
         graph.parse(source.resolve().as_uri(), format='turtle')
