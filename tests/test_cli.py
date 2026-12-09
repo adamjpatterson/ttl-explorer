@@ -115,8 +115,17 @@ const fontSize = selector => parseFloat(getComputedStyle(document.querySelector(
 settings.open = true;
 searchBox.value = 'Alice';
 searchBox.dispatchEvent(new Event('input'));
+const matches = document.getElementById('searchMatches');
+const matchesOpened = !matches.hidden && matches.open && matches.querySelector('summary').textContent === 'Search results (1)';
 const result = document.querySelector('#results button');
 if (result) result.click();
+const matchesCollapsed = !matches.open && !matches.hidden;
+const resizeHandle = document.getElementById('resizeHandle');
+const sidebarBefore = document.getElementById('sidebar').getBoundingClientRect().width;
+resizeHandle.dispatchEvent(new KeyboardEvent('keydown', {key:'ArrowLeft',bubbles:true}));
+const sidebarResized = document.getElementById('sidebar').getBoundingClientRect().width > sidebarBefore + 10;
+const layoutFits = document.documentElement.scrollHeight <= innerHeight + 1 &&
+  document.getElementById('sidebar').scrollHeight >= document.getElementById('sidebar').clientHeight;
 const largerText = fontSize('#summary') >= 14 && fontSize('#legend') >= 13 &&
   fontSize('aside #status') >= 14 && fontSize('aside details.help summary') >= 15 &&
   fontSize('aside .fact b') >= 13 && fontSize('aside .fact pre') >= 14;
@@ -130,7 +139,9 @@ const nameOnly = [...document.querySelectorAll('#viewport .node tspan')].some(t 
 nodeText.value = 'label'; nodeText.dispatchEvent(new Event('change'));
 const labelOnly = [...document.querySelectorAll('#viewport .node tspan')].some(t => t.textContent === 'Alice') &&
   ![...document.querySelectorAll('#viewport .node tspan')].some(t => t.textContent === 'ex:alice');
-const passed = window.graphCounts.nodes === 4 && settingsPlaced && largerText && settings.open && both && nameOnly && labelOnly &&
+const passed = window.graphCounts.nodes === 4 && settingsPlaced && largerText &&
+  matchesOpened && matchesCollapsed && sidebarResized && layoutFits &&
+  settings.open && both && nameOnly && labelOnly &&
   document.getElementById('summary').textContent === '4 nodes · 3 relationships' &&
   document.querySelector('aside > #status') !== null &&
   document.getElementById('status').textContent.includes('edges visible') &&
@@ -173,17 +184,21 @@ window.addEventListener('popstate', () => {
 });
 history.back();
 </script>'''
+        probe = probe.replace('<script>', '<script>try {').replace(
+            '</script>', "} catch(error) { document.body.setAttribute('data-browser-test', 'error:' + error.message); }</script>")
         output.write_text(html.replace('</body>', probe + '</body>'), encoding='utf-8')
         chrome = shutil.which('google-chrome') or shutil.which('chromium')
         result = subprocess.run(
             [chrome, '--headless', '--no-sandbox', '--disable-gpu',
              '--disable-dev-shm-usage', '--disable-background-networking',
+             '--window-size=1280,800',
              '--user-data-dir=' + str(self.root / 'chrome-profile'),
              '--virtual-time-budget=1000', '--dump-dom', output.as_uri()],
             capture_output=True, text=True, timeout=30, check=False,
         )
         self.assertEqual(result.returncode, 0, result.stderr[-2000:])
-        self.assertIn('data-browser-test="pass"', result.stdout)
+        self.assertIn('pass', re.findall(r'data-browser-test="([^"]+)"', result.stdout),
+                      result.stderr[-1000:] + result.stdout[-500:])
 
 
 if __name__ == '__main__':
