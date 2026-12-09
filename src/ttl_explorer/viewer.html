@@ -69,7 +69,21 @@ const adjacency=nodes.map(()=>[]);edges.forEach((e,i)=>{adjacency[e[0]].push(i);
 const compact=value=>value.length>44?value.slice(0,41)+'…':value;
 function nodeLines(n){const mode=$('nodeText').value;if(mode==='name')return [n.name];if(mode==='label'||n.name===n.label)return [n.label];return [n.name,n.label]}
 function element(tag,attrs={},text){const e=document.createElementNS(NS,tag);for(const [k,v]of Object.entries(attrs))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;return e}
-function updateTransform(){viewport.setAttribute('transform',`translate(${transform.x} ${transform.y}) scale(${transform.k})`);const local=['overview','neighbors'].includes($('mode').value);for(const text of viewport.querySelectorAll('.node text')){text.setAttribute('font-size',(local?12:10)/transform.k);text.style.display=local||transform.k>0.55?'':'none'}}
+function styleNode(group,size,fontSize,showText){
+  const id=Number(group.getAttribute('data-id')),p=positions.get(id),circle=group.querySelector('circle'),label=group.querySelector('text');
+  circle.setAttribute('r',(id===selected?12:(shown.length>500?5:8))/size);
+  circle.setAttribute('stroke-width',(id===selected?3:1)/size);
+  const x=p.x+(p.x<0?-13:13)/size;
+  label.setAttribute('x',x);label.setAttribute('y',p.y+(label.children.length===1?4:-3)/size);
+  label.setAttribute('font-size',fontSize);
+  label.style.display=showText?'':'none';
+  for(const [index,line] of [...label.children].entries()){line.setAttribute('x',x);line.setAttribute('dy',index?14/size:0)}
+}
+function updateTransform(){
+ viewport.setAttribute('transform',`translate(${transform.x} ${transform.y}) scale(${transform.k})`);
+ const local=['overview','neighbors'].includes($('mode').value),size=Math.max(1,transform.k);
+ for(const group of viewport.querySelectorAll('.node'))styleNode(group,size,(local?12:10)/transform.k,local||transform.k>0.55);
+}
 function xmlSafeText(text){return text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/gu,char=>'\\u'+char.codePointAt(0).toString(16).toUpperCase().padStart(4,'0'))}
 function bounds(points){let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;for(const p of points){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y)}return {minX,maxX,minY,maxY}}
 function fit(){if(!shown.length)return;const box=svg.getBoundingClientRect(),pts=shown.map(n=>positions.get(n.id)),{minX,maxX,minY,maxY}=bounds(pts),local=['overview','neighbors'].includes($('mode').value),margin=local?Math.min(250,box.width*0.23):40;transform.k=Math.max(0.0001,Math.min(1.5,Math.max(20,box.width-margin*2)/Math.max(maxX-minX,1),Math.max(20,box.height-160)/Math.max(maxY-minY,1)));transform.x=(box.width-(maxX+minX)*transform.k)/2;transform.y=(box.height-(maxY+minY)*transform.k)/2;updateTransform()}
@@ -152,7 +166,7 @@ function sizeExport(clone){
  try{const box=clone.querySelector('#viewport').getBBox(),padding=20;clone.setAttribute('viewBox',`${box.x-padding} ${box.y-padding} ${box.width+padding*2} ${box.height+padding*2}`);clone.setAttribute('width',Math.ceil(box.width+padding*2));clone.setAttribute('height',Math.ceil(box.height+padding*2))}
  finally{clone.remove();host.remove()}
 }
-$('export').addEventListener('click',()=>{if(!shown.length)return;const clone=svg.cloneNode(true);clone.querySelector('#viewport').removeAttribute('transform');for(const text of clone.querySelectorAll('.node text')){text.setAttribute('font-size',shown.length>500?9:13);text.style.display=''}const style=element('style',{},'.edge{stroke:#b8c4d4;fill:none}text{font-family:system-ui,sans-serif;fill:#172033}');clone.prepend(style);sizeExport(clone);const desc=element('desc',{},`${shown.length} nodes and ${shownEdges.length} edges from ${data.title}`);clone.prepend(desc);const url=URL.createObjectURL(new Blob([xmlSafeText(new XMLSerializer().serializeToString(clone))],{type:'image/svg+xml'})),a=document.createElement('a');a.href=url;a.download='knowledge-graph-view.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+$('export').addEventListener('click',()=>{if(!shown.length)return;const clone=svg.cloneNode(true);clone.querySelector('#viewport').removeAttribute('transform');for(const group of clone.querySelectorAll('.node'))styleNode(group,1,shown.length>500?9:13,true);const style=element('style',{},'.edge{stroke:#b8c4d4;fill:none}text{font-family:system-ui,sans-serif;fill:#172033}');clone.prepend(style);sizeExport(clone);const desc=element('desc',{},`${shown.length} nodes and ${shownEdges.length} edges from ${data.title}`);clone.prepend(desc);const url=URL.createObjectURL(new Blob([xmlSafeText(new XMLSerializer().serializeToString(clone))],{type:'image/svg+xml'})),a=document.createElement('a');a.href=url;a.download='knowledge-graph-view.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 document.title=data.title;$('heading').textContent=data.title;
 $('summary').textContent=`${nodes.length.toLocaleString()} nodes · ${edges.length.toLocaleString()} relationships`;
 const kinds=[...new Set(nodes.map(n=>n.kind))].filter(k=>k!=='Literal').slice(0,6);

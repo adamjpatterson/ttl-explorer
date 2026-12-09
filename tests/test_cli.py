@@ -256,8 +256,22 @@ const aliceLabel = nodes.find(node => node.term === '"Alice"');
 const literalDistance = Math.hypot(complete.get(alice.id).x - complete.get(aliceLabel.id).x,
   complete.get(alice.id).y - complete.get(aliceLabel.id).y);
 const literalNearOwner = literalDistance >= 20 && literalDistance <= 40;
+const zoomNode = document.querySelector('#viewport .node');
+const zoomRadius = Number(zoomNode.querySelector('circle').getAttribute('r'));
+const priorScale = transform.k;
+transform.k = 4; updateTransform();
+const zoomPosition = positions.get(Number(zoomNode.getAttribute('data-id')));
+const zoomStable = Math.abs(Number(zoomNode.querySelector('circle').getAttribute('r')) * 4 -
+  zoomRadius * Math.max(1, priorScale)) < 0.01 &&
+  Math.abs(Math.abs(Number(zoomNode.querySelector('text').getAttribute('x')) - zoomPosition.x) - 13 / 4) < 0.01;
+const svgNode = zoomNode.cloneNode(true);
+styleNode(svgNode, 1, 13, true);
+const svgGeometryRestored = Math.abs(Number(svgNode.querySelector('circle').getAttribute('r')) -
+  zoomRadius * Math.max(1, priorScale)) < 0.01 &&
+  Math.abs(Math.abs(Number(svgNode.querySelector('text').getAttribute('x')) - zoomPosition.x) - 13) < 0.01;
+transform.k = priorScale; updateTransform();
 const passed = window.graphCounts.nodes === 4 && settingsPlaced && largerText &&
-  matchesOpened && matchesCollapsed && sidebarResized && layoutFits && literalNearOwner &&
+  matchesOpened && matchesCollapsed && sidebarResized && layoutFits && literalNearOwner && zoomStable && svgGeometryRestored &&
   settings.open && both && nameOnly && labelOnly &&
   document.getElementById('summary').textContent === '4 nodes · 3 relationships' &&
   document.querySelector('aside > #status') !== null &&
