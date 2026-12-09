@@ -79,10 +79,10 @@ function edgeElement(a,b,p,mode){
  edge.append(element('title',{},p));return edge
 }
 function completePositions(){
- const placed=new Map(),cells=new Map(),cellSize=72;
+ const placed=new Map(),cells=new Map(),cellSize=20;
  function cell(x,y){return `${Math.floor(x/cellSize)},${Math.floor(y/cellSize)}`}
  function add(id,p){placed.set(id,p);const key=cell(p.x,p.y);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(p)}
- function free(p){const gx=Math.floor(p.x/cellSize),gy=Math.floor(p.y/cellSize);for(let x=gx-1;x<=gx+1;x++)for(let y=gy-1;y<=gy+1;y++)for(const other of cells.get(`${x},${y}`)||[])if(Math.hypot(p.x-other.x,p.y-other.y)<72)return false;return true}
+ function free(p){const gx=Math.floor(p.x/cellSize),gy=Math.floor(p.y/cellSize);for(let x=gx-1;x<=gx+1;x++)for(let y=gy-1;y<=gy+1;y++)for(const other of cells.get(`${x},${y}`)||[])if(Math.hypot(p.x-other.x,p.y-other.y)<20)return false;return true}
  for(const n of nodes)if(n.kind!=='Literal')add(n.id,{x:n.x,y:n.y});
  const owners=new Map(),counts=new Map();
  for(const [a,b] of edges)if(nodes[b].kind==='Literal'&&nodes[a].kind!=='Literal'&&!owners.has(b))owners.set(b,a);
@@ -90,11 +90,11 @@ function completePositions(){
   const owner=owners.get(n.id),anchor=placed.get(owner)||{x:n.x,y:n.y},index=counts.get(owner)||0;
   counts.set(owner,index+1);let point=null;
   for(let ring=0;ring<10&&!point;ring++)for(let slot=0;slot<24;slot++){
-   const angle=(index*2.399963229728653+slot*2*Math.PI/24),radius=110+ring*55;
+   const angle=(index*2.399963229728653+slot*2*Math.PI/24),radius=22+ring*20;
    const candidate={x:anchor.x+Math.cos(angle)*radius,y:anchor.y+Math.sin(angle)*radius};
    if(free(candidate)){point=candidate;break}
   }
-  add(n.id,point||{x:anchor.x+Math.cos(index)*660,y:anchor.y+Math.sin(index)*660});
+  add(n.id,point||{x:anchor.x+Math.cos(index)*220,y:anchor.y+Math.sin(index)*220});
  }
  return placed
 }

@@ -255,7 +255,7 @@ const alice = nodes.find(node => node.name === 'ex:alice');
 const aliceLabel = nodes.find(node => node.term === '"Alice"');
 const literalDistance = Math.hypot(complete.get(alice.id).x - complete.get(aliceLabel.id).x,
   complete.get(alice.id).y - complete.get(aliceLabel.id).y);
-const literalNearOwner = literalDistance >= 72 && literalDistance <= 300;
+const literalNearOwner = literalDistance >= 20 && literalDistance <= 40;
 const passed = window.graphCounts.nodes === 4 && settingsPlaced && largerText &&
   matchesOpened && matchesCollapsed && sidebarResized && layoutFits && literalNearOwner &&
   settings.open && both && nameOnly && labelOnly &&
