@@ -133,6 +133,13 @@ const passed = window.graphCounts.nodes === 4 && settingsPlaced && settings.open
   document.querySelectorAll('#viewport .node').length > 0 &&
   document.querySelector('#details h2').textContent === 'ex:alice' &&
   document.querySelector('#details .selected-label').textContent === 'Alice' &&
+  [...document.querySelectorAll('#details .fact')].some(row =>
+    row.querySelector('b').textContent.includes('ex:knows') &&
+    row.querySelector('.fact-target').textContent === 'ex:bob' &&
+    row.querySelector('button').textContent === 'Bob') &&
+  [...document.querySelectorAll('#details .fact')].some(row =>
+    row.querySelector('.fact-target').textContent === '"Alice"' &&
+    row.querySelector('pre').textContent === '"Alice"') &&
   document.getElementById('mode').value === 'neighbors';
 const bob = [...document.querySelectorAll('#viewport .node')].find(
   node => node.querySelector('title').textContent.includes('ex:bob'));
