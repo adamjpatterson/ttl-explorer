@@ -1,0 +1,37 @@
+@prefix kg: <urn:ttl-explorer:> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+
+kg:TurtleInput a kg:Artifact ; rdfs:label "Local Turtle input" ;
+    rdfs:comment "The required file is parsed as RDF regardless of whether modules are requested." ;
+    dct:source <../src/ttl_explorer/__main__.py>, <../README.md> .
+kg:ModuleDirectory a kg:Artifact ; rdfs:label "Optional module directory" ;
+    rdfs:comment "A configured directory beside the input; only direct-child .ttl files are included, with no recursive search." ;
+    dct:source <../src/ttl_explorer/__main__.py>, <../README.md> .
+kg:SelectSources a kg:Workflow ; rdfs:label "Select local source files" ;
+    rdfs:comment "Start with the input and add sorted direct-child Turtle modules when --module-dir is supplied; missing or empty directories fail." ;
+    dct:source <../src/ttl_explorer/__main__.py> ;
+    kg:uses kg:TurtleInput, kg:ModuleDirectory ; kg:implements kg:Command ;
+    kg:constrainedBy kg:LocalOnly .
+kg:LocalOnly a kg:Constraint ; rdfs:label "Local input only" ;
+    rdfs:comment "Read supplied local files; no graph imports or remote resources are fetched." ;
+    dct:source <../src/ttl_explorer/graph_io.py>, <../src/ttl_explorer/__main__.py> .
+kg:LexicalLoader a kg:Component ; rdfs:label "Turtle lexical loader" ;
+    rdfs:comment "Custom RDFLib sink and parser retain the written form of typed and bare numeric literals." ;
+    dct:source <../src/ttl_explorer/graph_io.py> ;
+    kg:requires kg:RDFLib ; kg:provides kg:LiteralSpelling .
+kg:LiteralSpelling a kg:Constraint ; rdfs:label "Literal spelling identity" ;
+    rdfs:comment "Distinct written forms such as 01 and +1 remain distinguishable in the graph." ;
+    dct:source <../src/ttl_explorer/graph_io.py>, <../tests/test_cli.py> .
+kg:GraphUnion a kg:Workflow ; rdfs:label "Union selected Turtle files" ;
+    rdfs:comment "Shared IRIs and identical triples coalesce; each file's blank nodes stay separate before canonicalization." ;
+    dct:source <../src/ttl_explorer/graph_io.py>, <../tests/test_cli.py> ;
+    kg:uses kg:SelectSources, kg:LexicalLoader ;
+    kg:constrainedBy kg:BlankNodeScope, kg:LiteralSpelling ;
+    kg:produces kg:CombinedGraph ; kg:enables kg:GenerateHTML .
+kg:BlankNodeScope a kg:Constraint ; rdfs:label "Document-local blank nodes" ;
+    rdfs:comment "Equal blank-node labels in different files do not identify the same resource." ;
+    dct:source <../src/ttl_explorer/graph_io.py>, <../tests/test_cli.py> .
+kg:CombinedGraph a kg:Artifact ; rdfs:label "Combined RDF graph" ;
+    rdfs:comment "The parsed union passed to graph conversion; one file alone is also a valid graph." ;
+    dct:source <../src/ttl_explorer/graph_io.py>, <../src/ttl_explorer/__main__.py> .

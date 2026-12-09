@@ -1,0 +1,29 @@
+@prefix kg: <urn:ttl-explorer:> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+
+kg:Package a kg:Artifact ; rdfs:label "Installable ttl-explorer package" ;
+    rdfs:comment "The wheel includes the Python module, viewer asset, and ttl-explorer console entry point." ;
+    dct:source <../pyproject.toml>, <../AGENTS.md> ;
+    kg:provides kg:Command, kg:ViewerTemplate ; kg:requires kg:RDFLib .
+kg:RDFLib a kg:Dependency ; rdfs:label "RDFLib runtime dependency" ;
+    rdfs:comment "The declared dependency parses Turtle and represents RDF terms and graphs." ;
+    dct:source <../pyproject.toml>, <../src/ttl_explorer/graph_io.py> .
+kg:PythonSupport a kg:Constraint ; rdfs:label "Python compatibility" ;
+    rdfs:comment "Package metadata requires Python 3.8 or newer; implementation must avoid newer-only APIs." ;
+    dct:source <../pyproject.toml>, <../AGENTS.md> .
+kg:OfflineContract a kg:Constraint ; rdfs:label "Self-contained offline output" ;
+    rdfs:comment "Generated HTML works from file:// without a server, CDN, or network dependency." ;
+    dct:source <../src/ttl_explorer/viewer.html>, <../AGENTS.md> .
+kg:TestSuite a kg:Workflow ; rdfs:label "Command and artifact tests" ;
+    rdfs:comment "The unittest suite exercises CLI output, module union, literal identity, file protection, escaping, disconnected graphs, and browser behavior when Chrome is available." ;
+    dct:source <../tests/test_cli.py>, <../AGENTS.md> ;
+    kg:checks kg:Command, kg:GraphUnion, kg:OutputProtection, kg:SafeEmbedding, kg:Viewer ;
+    kg:constrainedBy kg:PythonSupport .
+kg:PackagingCheck a kg:Workflow ; rdfs:label "Build and inspect a wheel" ;
+    rdfs:comment "After packaging changes, verify that the wheel contains the viewer asset and console entry point." ;
+    dct:source <../AGENTS.md>, <../pyproject.toml> ;
+    kg:checks kg:Package, kg:OfflineContract ; kg:uses kg:TestSuite .
+kg:DevelopmentWorkflow a kg:Workflow ; rdfs:label "Repository change verification" ;
+    rdfs:comment "Run the unittest suite after source or viewer edits and check packaging when distribution metadata changes." ;
+    dct:source <../AGENTS.md> ; kg:uses kg:TestSuite, kg:PackagingCheck .

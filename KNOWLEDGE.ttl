@@ -1,0 +1,70 @@
+# Resource: repository rooted at ./
+# Scope: package behavior, offline viewer, packaging, and tests in README.md, AGENTS.md, pyproject.toml, src/, and tests/; excludes installed skill copies, generated HTML, caches, and Git history.
+@prefix cat: <urn:ttl-explorer:catalog:> .
+@prefix kg: <urn:ttl-explorer:> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+
+cat:Repository a cat:Catalog ;
+    rdfs:label "ttl-explorer repository graph" ;
+    rdfs:comment "A guide to the package's data path, offline exploration, and verification." ;
+    dct:source <README.md>, <AGENTS.md> ;
+    cat:hasGraph cat:Loading, cat:Generation, cat:Interaction, cat:Verification, cat:Vocabulary .
+
+cat:Loading a cat:Graph ;
+    rdfs:label "Turtle loading and graph identity" ;
+    rdfs:comment "Local input selection, module discovery, lexical literals, blank-node scope, and union semantics." ;
+    cat:file <.knowledge/loading.ttl> ;
+    cat:subject kg:TurtleInput, kg:ModuleDirectory, kg:LexicalLoader, kg:GraphUnion ;
+    cat:dependsOn cat:Vocabulary ;
+    cat:relatedTo cat:Generation, cat:Verification .
+
+cat:Generation a cat:Graph ;
+    rdfs:label "CLI and HTML generation" ;
+    rdfs:comment "Command options, graph conversion, safe embedding, output protection, and browser launch." ;
+    cat:file <.knowledge/generation.ttl> ;
+    cat:subject kg:Command, kg:GraphData, kg:HTMLArtifact, kg:OutputProtection ;
+    cat:dependsOn cat:Vocabulary, cat:Loading ;
+    cat:relatedTo cat:Interaction, cat:Verification .
+
+cat:Interaction a cat:Graph ;
+    rdfs:label "Offline browser exploration" ;
+    rdfs:comment "View modes, node selection, RDF facts, search, display settings, navigation, and SVG download." ;
+    cat:file <.knowledge/interaction.ttl> ;
+    cat:subject kg:Viewer, kg:ViewModes, kg:NodeDetails, kg:SVGExport ;
+    cat:dependsOn cat:Vocabulary, cat:Generation ;
+    cat:relatedTo cat:Verification .
+
+cat:Verification a cat:Graph ;
+    rdfs:label "Packaging and verification" ;
+    rdfs:comment "Runtime requirements, wheel contents, offline behavior, and command and browser tests." ;
+    cat:file <.knowledge/verification.ttl> ;
+    cat:subject kg:Package, kg:TestSuite, kg:OfflineContract ;
+    cat:dependsOn cat:Vocabulary, cat:Generation, cat:Interaction ;
+    cat:relatedTo cat:Loading .
+
+cat:Vocabulary a cat:Graph ;
+    rdfs:label "Shared graph vocabulary" ;
+    rdfs:comment "Definitions for concepts and relationships used by the topic graphs." ;
+    cat:file <.knowledge/vocabulary.ttl> ;
+    cat:subject kg:Component, kg:Workflow, kg:uses .
+
+cat:Catalog a rdfs:Class ; rdfs:label "Graph catalog" ;
+    rdfs:comment "A graph describing separately readable topic graphs." .
+cat:Graph a rdfs:Class ; rdfs:label "Cataloged topic graph" ;
+    rdfs:comment "An entry naming a Turtle file, its subject, and useful dependencies." .
+cat:hasGraph a rdf:Property ; rdfs:label "has topic graph" ;
+    rdfs:domain cat:Catalog ; rdfs:range cat:Graph .
+cat:file a rdf:Property ; rdfs:label "graph file" ;
+    rdfs:comment "A local file IRI resolved relative to this catalog." ;
+    rdfs:domain cat:Graph .
+cat:subject a rdf:Property ; rdfs:label "covers subject" ;
+    rdfs:comment "A principal concept defined in the named graph." ;
+    rdfs:domain cat:Graph .
+cat:dependsOn a rdf:Property ; rdfs:label "needs definitions from" ;
+    rdfs:comment "A graph supplying concepts or vocabulary used to interpret this graph." ;
+    rdfs:domain cat:Graph ; rdfs:range cat:Graph .
+cat:relatedTo a rdf:Property ; rdfs:label "related topic graph" ;
+    rdfs:comment "Another graph useful for cross-topic questions without being a required definition dependency." ;
+    rdfs:domain cat:Graph ; rdfs:range cat:Graph .

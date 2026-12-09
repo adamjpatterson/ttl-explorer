@@ -1,0 +1,41 @@
+@prefix kg: <urn:ttl-explorer:> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+kg:Concept a rdfs:Class ; rdfs:label "Concept" ;
+    rdfs:comment "An idea or behavior needed to interpret the explorer." .
+kg:Component a rdfs:Class ; rdfs:subClassOf kg:Concept ; rdfs:label "Component" ;
+    rdfs:comment "A source module or browser asset that implements behavior." .
+kg:Workflow a rdfs:Class ; rdfs:subClassOf kg:Concept ; rdfs:label "Workflow" ;
+    rdfs:comment "A sequence of operations a user or program performs." .
+kg:Artifact a rdfs:Class ; rdfs:subClassOf kg:Concept ; rdfs:label "Artifact" ;
+    rdfs:comment "A local input or generated output consumed by another workflow." .
+kg:Constraint a rdfs:Class ; rdfs:subClassOf kg:Concept ; rdfs:label "Constraint" ;
+    rdfs:comment "A requirement that limits permitted behavior." .
+kg:Dependency a rdfs:Class ; rdfs:subClassOf kg:Concept ; rdfs:label "Dependency" ;
+    rdfs:comment "A runtime or packaging dependency." .
+
+kg:uses a rdf:Property ; rdfs:label "uses" ;
+    rdfs:comment "Consumes or relies on a concept, component, or artifact." ;
+    rdfs:domain kg:Concept ; rdfs:range kg:Concept .
+kg:produces a rdf:Property ; rdfs:label "produces" ;
+    rdfs:comment "Creates an artifact as a result of a workflow." ;
+    rdfs:domain kg:Workflow ; rdfs:range kg:Artifact .
+kg:implements a rdf:Property ; rdfs:label "implemented by" ;
+    rdfs:comment "Identifies the component that carries out a workflow." ;
+    rdfs:domain kg:Workflow ; rdfs:range kg:Component .
+kg:provides a rdf:Property ; rdfs:label "provides" ;
+    rdfs:comment "Offers a capability or constituent workflow." ;
+    rdfs:domain kg:Concept ; rdfs:range kg:Concept .
+kg:constrainedBy a rdf:Property ; rdfs:label "constrained by" ;
+    rdfs:comment "Identifies a requirement governing this concept." ;
+    rdfs:domain kg:Concept ; rdfs:range kg:Constraint .
+kg:requires a rdf:Property ; rdfs:label "requires dependency" ;
+    rdfs:comment "Needs a dependency to run or build." ;
+    rdfs:domain kg:Concept ; rdfs:range kg:Dependency .
+kg:checks a rdf:Property ; rdfs:label "checks" ;
+    rdfs:comment "Names behavior examined by a test workflow." ;
+    rdfs:domain kg:Workflow ; rdfs:range kg:Concept .
+kg:enables a rdf:Property ; rdfs:label "enables" ;
+    rdfs:comment "Makes another workflow possible; a cross-topic relationship inferred from the data path." ;
+    rdfs:domain kg:Concept ; rdfs:range kg:Workflow .

@@ -1,0 +1,36 @@
+@prefix kg: <urn:ttl-explorer:> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+
+kg:Command a kg:Component ; rdfs:label "ttl-explorer command" ;
+    rdfs:comment "The module and console entry point accept a Turtle input, optional module directory, output path, --force, and --open." ;
+    dct:source <../src/ttl_explorer/__main__.py>, <../pyproject.toml>, <../README.md> ;
+    kg:uses kg:GraphUnion ; kg:provides kg:GenerateHTML, kg:BrowserLaunch ;
+    kg:constrainedBy kg:OutputProtection .
+kg:GenerateHTML a kg:Workflow ; rdfs:label "Generate a graph explorer" ;
+    rdfs:comment "Convert RDF subjects and objects to node data, render a self-contained HTML file, and print its path." ;
+    dct:source <../src/ttl_explorer/__main__.py> ;
+    kg:uses kg:CombinedGraph, kg:ViewerTemplate ; kg:implements kg:Command ;
+    kg:produces kg:HTMLArtifact ; kg:constrainedBy kg:SafeEmbedding, kg:OutputProtection .
+kg:GraphData a kg:Artifact ; rdfs:label "Browser graph data" ;
+    rdfs:comment "Node names, labels, types, colors, positions, and one directed edge per RDF triple." ;
+    dct:source <../src/ttl_explorer/__main__.py> ;
+    kg:uses kg:CombinedGraph ; kg:enables kg:ExploreGraph .
+kg:ViewerTemplate a kg:Component ; rdfs:label "Offline viewer template" ;
+    rdfs:comment "A packaged HTML asset into which the graph JSON is embedded." ;
+    dct:source <../src/ttl_explorer/viewer.html>, <../pyproject.toml> ;
+    kg:uses kg:GraphData .
+kg:HTMLArtifact a kg:Artifact ; rdfs:label "Self-contained HTML view" ;
+    rdfs:comment "The default file is INPUT.html beside the input; it works from file:// without a server." ;
+    dct:source <../src/ttl_explorer/__main__.py>, <../README.md> ;
+    kg:uses kg:GraphData ; kg:enables kg:ExploreGraph .
+kg:SafeEmbedding a kg:Constraint ; rdfs:label "Escape graph data in HTML" ;
+    rdfs:comment "JSON escapes less-than, greater-than, and ampersand so untrusted RDF text cannot end the data script." ;
+    dct:source <../src/ttl_explorer/__main__.py>, <../tests/test_cli.py> .
+kg:OutputProtection a kg:Constraint ; rdfs:label "Protect inputs and existing output" ;
+    rdfs:comment "Never overwrite any input alias, including hard links; existing output requires --force." ;
+    dct:source <../src/ttl_explorer/__main__.py>, <../tests/test_cli.py> .
+kg:BrowserLaunch a kg:Workflow ; rdfs:label "Open generated view" ;
+    rdfs:comment "--open explicitly asks the default browser to open the generated file URI." ;
+    dct:source <../src/ttl_explorer/__main__.py>, <../tests/test_cli.py> ;
+    kg:uses kg:HTMLArtifact ; kg:implements kg:Command .

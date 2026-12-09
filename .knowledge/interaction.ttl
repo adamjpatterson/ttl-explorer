@@ -1,0 +1,35 @@
+@prefix kg: <urn:ttl-explorer:> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+
+kg:Viewer a kg:Component ; rdfs:label "Offline graph viewer" ;
+    rdfs:comment "The browser application reads embedded graph data and supports exploration without network access." ;
+    dct:source <../src/ttl_explorer/viewer.html> ;
+    kg:uses kg:HTMLArtifact ;
+    kg:provides kg:ViewModes, kg:ResourceSearch, kg:NodeDetails, kg:ViewHistory, kg:DisplaySettings, kg:SVGExport .
+kg:ExploreGraph a kg:Workflow ; rdfs:label "Explore RDF relationships" ;
+    rdfs:comment "Choose a view, select resources, and inspect connected RDF facts in the browser." ;
+    dct:source <../src/ttl_explorer/viewer.html>, <../README.md> ;
+    kg:uses kg:Viewer ; kg:implements kg:Viewer .
+kg:ViewModes a kg:Concept ; rdfs:label "Graph view modes" ;
+    rdfs:comment "Overview, selected neighborhood, all resources, and complete graph offer different scopes for dense graphs." ;
+    dct:source <../src/ttl_explorer/viewer.html> ; kg:uses kg:GraphData .
+kg:ResourceSearch a kg:Workflow ; rdfs:label "Find a resource" ;
+    rdfs:comment "Search labels and identifiers without searching literal values; selecting a result focuses its neighborhood." ;
+    dct:source <../src/ttl_explorer/viewer.html> ; kg:uses kg:ViewModes .
+kg:NodeDetails a kg:Artifact ; rdfs:label "Selected node facts" ;
+    rdfs:comment "The sidebar shows the selected node's name, label, RDF identity, connected triple count, and incoming and outgoing facts." ;
+    dct:source <../src/ttl_explorer/viewer.html> ; kg:uses kg:GraphData .
+kg:ViewHistory a kg:Workflow ; rdfs:label "Navigate previous views" ;
+    rdfs:comment "Back and Forward restore selections and display settings through browser history." ;
+    dct:source <../src/ttl_explorer/viewer.html>, <../README.md> ; kg:uses kg:ViewModes, kg:DisplaySettings .
+kg:DisplaySettings a kg:Concept ; rdfs:label "Node text setting" ;
+    rdfs:comment "Show names and labels together or either one alone; the choice also applies to SVG export." ;
+    dct:source <../src/ttl_explorer/viewer.html>, <../README.md> .
+kg:SVGExport a kg:Workflow ; rdfs:label "Export selected view as SVG" ;
+    rdfs:comment "Download the current browser view, including labels and nodes outside the panned viewport." ;
+    dct:source <../src/ttl_explorer/viewer.html> ;
+    kg:uses kg:ViewModes, kg:DisplaySettings ; kg:produces kg:SVGArtifact .
+kg:SVGArtifact a kg:Artifact ; rdfs:label "Selected-view SVG" ;
+    rdfs:comment "A browser download of the chosen view rather than a separate CLI output format." ;
+    dct:source <../src/ttl_explorer/viewer.html> .
