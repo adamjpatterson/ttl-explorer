@@ -111,11 +111,15 @@ const settings = document.getElementById('settings');
 const settingsPlaced = !settings.open && settings.previousElementSibling.id === 'help' &&
   settings.contains(document.getElementById('nodeText')) &&
   !document.querySelector('header #nodeText');
+const fontSize = selector => parseFloat(getComputedStyle(document.querySelector(selector)).fontSize);
 settings.open = true;
 searchBox.value = 'Alice';
 searchBox.dispatchEvent(new Event('input'));
 const result = document.querySelector('#results button');
 if (result) result.click();
+const largerText = fontSize('#summary') >= 14 && fontSize('#legend') >= 13 &&
+  fontSize('aside #status') >= 14 && fontSize('aside details.help summary') >= 15 &&
+  fontSize('aside .fact b') >= 13 && fontSize('aside .fact pre') >= 14;
 const selectedNode = [...document.querySelectorAll('#viewport .node')].find(
   node => node.querySelector('title').textContent.includes('ex:alice'));
 const both = selectedNode && [...selectedNode.querySelectorAll('tspan')].map(t => t.textContent).join('|') === 'ex:alice|Alice';
@@ -126,7 +130,7 @@ const nameOnly = [...document.querySelectorAll('#viewport .node tspan')].some(t 
 nodeText.value = 'label'; nodeText.dispatchEvent(new Event('change'));
 const labelOnly = [...document.querySelectorAll('#viewport .node tspan')].some(t => t.textContent === 'Alice') &&
   ![...document.querySelectorAll('#viewport .node tspan')].some(t => t.textContent === 'ex:alice');
-const passed = window.graphCounts.nodes === 4 && settingsPlaced && settings.open && both && nameOnly && labelOnly &&
+const passed = window.graphCounts.nodes === 4 && settingsPlaced && largerText && settings.open && both && nameOnly && labelOnly &&
   document.querySelector('aside > #status') !== null &&
   document.getElementById('status').textContent.includes('edges visible') &&
   Math.abs(document.getElementById('export').getBoundingClientRect().x - exportX) < 1 &&
