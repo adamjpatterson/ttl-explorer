@@ -124,7 +124,25 @@ const passed = window.graphCounts.nodes === 4 && both && nameOnly && labelOnly &
   document.querySelectorAll('#viewport .node').length > 0 &&
   document.getElementById('details').textContent.includes('Alice') &&
   document.getElementById('mode').value === 'neighbors';
-document.body.setAttribute('data-browser-test', passed ? 'pass' : 'fail');
+const bob = [...document.querySelectorAll('#viewport .node')].find(
+  node => node.querySelector('title').textContent.includes('ex:bob'));
+if (bob) bob.dispatchEvent(new MouseEvent('click', {bubbles:true}));
+const beforeBack = document.getElementById('details').querySelector('h2').textContent === 'Bob' &&
+  !document.getElementById('back').disabled;
+let phase = 0;
+window.addEventListener('popstate', () => {
+  if (phase === 0) {
+    phase = 1;
+    const backWorked = document.getElementById('details').querySelector('h2').textContent === 'Alice' &&
+      !document.getElementById('forward').disabled;
+    if (!backWorked) { document.body.setAttribute('data-browser-test', 'fail-back'); return; }
+    document.getElementById('forward').click();
+  } else {
+    const forwardWorked = document.getElementById('details').querySelector('h2').textContent === 'Bob';
+    document.body.setAttribute('data-browser-test', passed && beforeBack && forwardWorked ? 'pass' : 'fail-forward');
+  }
+});
+history.back();
 </script>'''
         output.write_text(html.replace('</body>', probe + '</body>'), encoding='utf-8')
         chrome = shutil.which('google-chrome') or shutil.which('chromium')
