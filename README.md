@@ -26,6 +26,8 @@ This writes `graph.html` beside the input. Open that file in a browser to explor
 
 The viewer shows each node's RDF name and human-readable label by default. Use the **Node text** menu to show only names or only labels. The selected setting also applies to SVG exports.
 
+Use **Back** and **Forward**, or your browser's navigation buttons, to revisit graph views after selecting nodes or changing view settings.
+
 Python module names use underscores, so the module invocation is `python -m ttl_explorer`.
 
 ## License
