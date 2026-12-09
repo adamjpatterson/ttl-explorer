@@ -126,23 +126,27 @@ const passed = window.graphCounts.nodes === 4 && both && nameOnly && labelOnly &
   document.getElementById('status').textContent.includes('edges visible') &&
   Math.abs(document.getElementById('export').getBoundingClientRect().x - exportX) < 1 &&
   document.querySelectorAll('#viewport .node').length > 0 &&
-  document.getElementById('details').textContent.includes('Alice') &&
+  document.querySelector('#details h2').textContent === 'ex:alice' &&
+  document.querySelector('#details .selected-label').textContent === 'Alice' &&
   document.getElementById('mode').value === 'neighbors';
 const bob = [...document.querySelectorAll('#viewport .node')].find(
   node => node.querySelector('title').textContent.includes('ex:bob'));
 if (bob) bob.dispatchEvent(new MouseEvent('click', {bubbles:true}));
-const beforeBack = document.getElementById('details').querySelector('h2').textContent === 'Bob' &&
+const beforeBack = document.getElementById('details').querySelector('h2').textContent === 'ex:bob' &&
+  document.querySelector('#details .selected-label').textContent === 'Bob' &&
   !document.getElementById('back').disabled;
 let phase = 0;
 window.addEventListener('popstate', () => {
   if (phase === 0) {
     phase = 1;
-    const backWorked = document.getElementById('details').querySelector('h2').textContent === 'Alice' &&
+    const backWorked = document.getElementById('details').querySelector('h2').textContent === 'ex:alice' &&
+      document.querySelector('#details .selected-label').textContent === 'Alice' &&
       !document.getElementById('forward').disabled;
     if (!backWorked) { document.body.setAttribute('data-browser-test', 'fail-back'); return; }
     document.getElementById('forward').click();
   } else {
-    const forwardWorked = document.getElementById('details').querySelector('h2').textContent === 'Bob';
+    const forwardWorked = document.getElementById('details').querySelector('h2').textContent === 'ex:bob' &&
+      document.querySelector('#details .selected-label').textContent === 'Bob';
     document.body.setAttribute('data-browser-test', passed && beforeBack && forwardWorked ? 'pass' : 'fail-forward');
   }
 });
