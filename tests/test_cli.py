@@ -135,11 +135,15 @@ const passed = window.graphCounts.nodes === 4 && settingsPlaced && settings.open
   document.querySelector('#details .selected-label').textContent === 'Alice' &&
   [...document.querySelectorAll('#details .fact')].some(row =>
     row.querySelector('b').textContent.includes('ex:knows') &&
-    row.querySelector('.fact-target').textContent === 'ex:bob' &&
+    row.querySelector('.fact-target').textContent === ' · ex:bob' &&
     row.querySelector('button').textContent === 'Bob') &&
   [...document.querySelectorAll('#details .fact')].some(row =>
-    row.querySelector('.fact-target').textContent === '"Alice"' &&
+    row.querySelector('b').textContent.includes('rdfs:label') &&
+    !row.querySelector('.fact-target') &&
+    !row.querySelector('b').textContent.includes('"Alice"') &&
     row.querySelector('pre').textContent === '"Alice"') &&
+  document.querySelector('#arrow').getAttribute('markerWidth') === '8' &&
+  document.querySelector('#details .fact-direction').getBoundingClientRect().height > 14 &&
   document.getElementById('mode').value === 'neighbors';
 const bob = [...document.querySelectorAll('#viewport .node')].find(
   node => node.querySelector('title').textContent.includes('ex:bob'));
