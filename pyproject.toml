@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "ttl-explorer"
 dynamic = ["version"]
-description = ''
+description = "Explore local Turtle RDF graphs in a self-contained HTML viewer"
 readme = "README.md"
 requires-python = ">=3.8"
 license = "MIT"

@@ -8,6 +8,7 @@
 ## Table of Contents
 
 - [Installation](#installation)
+- [Explore a graph](#explore-a-graph)
 - [License](#license)
 
 ## Installation
