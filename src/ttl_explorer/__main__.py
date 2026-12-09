@@ -10,7 +10,9 @@ from collections import Counter
 from importlib import resources
 from pathlib import Path
 
-from rdflib import Graph, Literal, RDF, RDFS
+from rdflib import Literal, RDF, RDFS
+
+from .graph_io import load_graphs
 
 
 PALETTE = ('#2563eb', '#b56916', '#7c3aed', '#b91c1c', '#0f766e', '#475569')
@@ -62,6 +64,8 @@ def render(graph, title):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('input', type=Path, help='Local Turtle (.ttl) file')
+    parser.add_argument('--module-dir', type=Path,
+                        help='Also include .ttl files directly inside this directory (relative to INPUT)')
     parser.add_argument('-o', '--output', type=Path, help='HTML output path (default: INPUT.html)')
     parser.add_argument('--open', action='store_true', help='Open the generated file in the default browser')
     parser.add_argument('--force', action='store_true', help='Replace an existing HTML output')
@@ -71,10 +75,24 @@ def main(argv=None):
     try:
         if not source.is_file():
             raise ValueError('Input is not a local file: {}'.format(source))
-        if source.resolve() == output.resolve() or (output.exists() and output.samefile(source)):
-            raise ValueError('Output would overwrite the input file')
-        graph = Graph()
-        graph.parse(source.resolve().as_uri(), format='turtle')
+        sources = [source]
+        if args.module_dir is not None:
+            module_dir = args.module_dir.expanduser()
+            if not module_dir.is_absolute():
+                module_dir = source.resolve().parent / module_dir
+            if not module_dir.is_dir():
+                raise ValueError('Module directory does not exist: {}'.format(module_dir))
+            modules = sorted((path for path in module_dir.iterdir()
+                              if path.is_file() and path.suffix.lower() == '.ttl'),
+                             key=lambda path: path.name)
+            if not modules:
+                raise ValueError('Module directory contains no .ttl files: {}'.format(module_dir))
+            sources.extend(modules)
+        for input_path in sources:
+            if input_path.resolve() == output.resolve() or (
+                    output.exists() and output.samefile(input_path)):
+                raise ValueError('Output would overwrite an input file: {}'.format(input_path))
+        graph = load_graphs(sources)
         if not graph:
             raise ValueError('Graph is empty')
         html = render(graph, source.stem)
