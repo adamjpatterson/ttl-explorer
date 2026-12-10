@@ -19,17 +19,17 @@ This overview shows a knowledge graph of the Turtle Explorer repository itself. 
 
 ## Usage
 
-Use `ttl-explorer` or `python -m ttl_explorer` to create a viewer for one Turtle file or combine it with files in a module directory.
+Use Turtle Explorer to create a viewer for one Turtle file or combine it with files in a module directory.
 
 ### Display a simple graph
 
 Create a viewer for `graph.ttl`:
 
 ```console
-python -m ttl_explorer graph.ttl
+ttl-explorer graph.ttl
 ```
 
-This writes `graph.html` beside the input file. Open it in a browser to explore the graph.
+This writes `graph.html` beside the input file. Open it in a browser to explore the graph. You can also run `python -m ttl_explorer graph.ttl` with a specific Python environment.
 
 ### Display a modular graph
 
