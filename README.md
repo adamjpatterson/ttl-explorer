@@ -3,13 +3,7 @@
 [![PyPI - Version](https://img.shields.io/pypi/v/ttl-explorer.svg)](https://pypi.org/project/ttl-explorer)
 [![PyPI - Python Version](https://img.shields.io/pypi/pyversions/ttl-explorer.svg)](https://pypi.org/project/ttl-explorer)
 
------
-
-## Table of Contents
-
-- [Installation](#installation)
-- [Explore a graph](#explore-a-graph)
-- [License](#license)
+Turn local Turtle RDF files into a self-contained HTML graph viewer. Open the generated file in a browser; it works offline, with no server required.
 
 ## Installation
 
@@ -17,31 +11,54 @@
 pip install ttl-explorer
 ```
 
-## Explore a graph
+## See the viewer
 
-![Overview of the ttl-explorer knowledge graph](knowledge-graph-view.svg)
+This overview shows a knowledge graph of the ttl-explorer repository itself. Select a node or search for a resource to inspect its relationships and RDF properties.
+
+![Overview of the ttl-explorer knowledge graph](knowledge-graph-overview.png)
+
+## Usage
+
+Use `ttl-explorer` or `python -m ttl_explorer` to create a viewer for one Turtle file or combine it with files in a module directory.
+
+### Display a simple graph
+
+Create a viewer for `graph.ttl`:
 
 ```console
 python -m ttl_explorer graph.ttl
 ```
 
-This writes `graph.html` beside the input. Open that file in a browser to explore the graph offline. Use `--open` to launch your default browser after generating it, `-o path/to/view.html` to choose the output, or `--force` to replace an existing output. The installed `ttl-explorer` command accepts the same options.
+This writes `graph.html` beside the input file. Open it in a browser to explore the graph.
 
-To combine a file with Turtle modules in a directory:
+### Display a modular graph
+
+Combine `KNOWLEDGE.ttl` with the `.ttl` files directly inside `.knowledge`:
 
 ```console
 ttl-explorer KNOWLEDGE.ttl --module-dir .knowledge
 ```
 
-The file and every `.ttl` file directly inside `.knowledge` are combined into one viewer. A relative module directory is resolved beside the input file; nested directories are not searched. The input file is included even when it is itself inside the module directory. Shared RDF identifiers become one node, while blank nodes remain separate between files. The written forms of typed literals are preserved. An empty or missing module directory is an error.
+The input file is always included. Relative module paths are resolved beside it. The command reads `.ttl` files directly inside the directory, without searching subdirectories. Resources with the same RDF identifier are merged across files; blank nodes stay local to their files. An empty or missing module directory produces an error.
 
-The viewer shows each node's RDF name and human-readable label by default. Open **Display settings** in the right column and use **Node text** to show only names or only labels. The selected setting also applies to SVG exports.
+### Command options
+
+The installed `ttl-explorer` command and `python -m ttl_explorer` accept the same arguments.
+
+| Argument | Description |
+| --- | --- |
+| `INPUT.ttl` | Local Turtle file to explore. |
+| `--module-dir DIRECTORY` | Include `.ttl` files directly inside this directory. Relative paths are resolved beside the input file. |
+| `-o PATH`, `--output PATH` | Write the viewer to `PATH` instead of `INPUT.html` beside the input. |
+| `--open` | Open the generated HTML in the default browser. |
+| `--force` | Replace an existing output file. |
+| `-h`, `--help` | Show command help. |
+
+The viewer shows each node's RDF name and human-readable label by default. Under **Display settings**, use **Node text** to show only names or only labels. The setting also applies to SVG exports.
 
 Use **Back** and **Forward**, or your browser's navigation buttons, to revisit graph views after selecting nodes or changing view settings.
 
-Search results collapse after selecting a node and can be reopened. On a desktop screen, drag the divider beside the details panel to resize it, or focus the divider and use the arrow keys.
-
-Python module names use underscores, so the module invocation is `python -m ttl_explorer`.
+On a desktop screen, drag the divider beside the details panel to resize it, or focus the divider and use the arrow keys.
 
 ## License
 
