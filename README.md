@@ -19,6 +19,8 @@ pip install ttl-explorer
 
 ## Explore a graph
 
+![Overview of the ttl-explorer knowledge graph](knowledge-graph-view.svg)
+
 ```console
 python -m ttl_explorer graph.ttl
 ```
