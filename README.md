@@ -17,6 +17,12 @@ This overview shows a knowledge graph of the Turtle Explorer repository itself. 
 
 ![Overview of the Turtle Explorer knowledge graph](knowledge-graph-overview.png)
 
+The viewer shows each node's RDF name and human-readable label by default. Under **Display settings**, use **Node text** to show only names or only labels. The setting also applies to SVG exports.
+
+Use **Back** and **Forward**, or your browser's navigation buttons, to revisit graph views after selecting nodes or changing view settings.
+
+On a desktop screen, drag the divider beside the details panel to resize it, or focus the divider and use the arrow keys.
+
 ## Usage
 
 Use Turtle Explorer to create a viewer for one Turtle file or combine it with files in a module directory.
@@ -45,20 +51,14 @@ The input file is always included. Relative module paths are resolved beside it.
 
 The installed `ttl-explorer` command and `python -m ttl_explorer` accept the same arguments.
 
-| Argument | Description |
-| --- | --- |
-| `INPUT.ttl` | Local Turtle file to explore. |
-| `--module-dir DIRECTORY` | Include `.ttl` files directly inside this directory. Relative paths are resolved beside the input file. |
-| `-o PATH`, `--output PATH` | Write the viewer to `PATH` instead of `INPUT.html` beside the input. |
-| `--open` | Open the generated HTML in the default browser. |
-| `--force` | Replace an existing output file. |
-| `-h`, `--help` | Show command help. |
-
-The viewer shows each node's RDF name and human-readable label by default. Under **Display settings**, use **Node text** to show only names or only labels. The setting also applies to SVG exports.
-
-Use **Back** and **Forward**, or your browser's navigation buttons, to revisit graph views after selecting nodes or changing view settings.
-
-On a desktop screen, drag the divider beside the details panel to resize it, or focus the divider and use the arrow keys.
+| Argument                   | Description                                                                                             |
+| -------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `INPUT.ttl`                | Local Turtle file to explore.                                                                           |
+| `--module-dir DIRECTORY`   | Include `.ttl` files directly inside this directory. Relative paths are resolved beside the input file. |
+| `-o PATH`, `--output PATH` | Write the viewer to `PATH` instead of `INPUT.html` beside the input.                                    |
+| `--open`                   | Open the generated HTML in the default browser.                                                         |
+| `--force`                  | Replace an existing output file.                                                                        |
+| `-h`, `--help`             | Show command help.                                                                                      |
 
 ## License
 
