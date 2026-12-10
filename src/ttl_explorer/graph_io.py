@@ -25,6 +25,7 @@ class LexicalParser(SinkParser):
             return end
         start = self.skipSpace(argstr, i)
         if start >= 0:
+            # RDFLib otherwise converts bare numbers to Python values and loses forms such as +1.
             for syntax, datatype in ((exponent_syntax, XSD.double),
                                      (decimal_syntax, XSD.decimal),
                                      (integer_syntax, XSD.integer)):
@@ -70,6 +71,7 @@ def load_graphs(paths):
         for prefix, namespace in graph.namespaces():
             combined.bind(prefix, namespace)
         for triple in graph:
+            # Canonical blank-node IDs are only stable within one file; tag them before unioning.
             combined.add(tuple(BNode('file{}_{}'.format(index, term))
                                if isinstance(term, BNode) else term for term in triple))
     return canonical_graph(combined)

@@ -70,6 +70,7 @@ const compact=value=>value.length>44?value.slice(0,41)+'…':value;
 function nodeLines(n){const mode=$('nodeText').value;if(mode==='name')return [n.name];if(mode==='label'||n.name===n.label)return [n.label];return [n.name,n.label]}
 function element(tag,attrs={},text){const e=document.createElementNS(NS,tag);for(const [k,v]of Object.entries(attrs))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;return e}
 function nodeRadius(id){return id===selected?16:shown.length>500?(nodes[id].kind==='Literal'?4:7):(nodes[id].kind==='Literal'?8:12)}
+// Above 1× zoom, keep markers and label offsets steady on screen instead of scaling them with the graph.
 function styleNode(group,size,fontSize,showText){
   const id=Number(group.getAttribute('data-id')),p=positions.get(id),circle=group.querySelector('circle'),label=group.querySelector('text');
   circle.setAttribute('r',nodeRadius(id)/size);
@@ -84,6 +85,7 @@ function updateTransform(){
  viewport.setAttribute('transform',`translate(${transform.x} ${transform.y}) scale(${transform.k})`);
  const mode=$('mode').value,local=['overview','neighbors'].includes(mode),size=Math.max(1,transform.k);
  for(const group of viewport.querySelectorAll('.node'))styleNode(group,size,(local?12:10)/transform.k,local||transform.k>0.55);
+ // SVG markers use stroke width, so this also prevents arrowheads from growing with zoom.
  for(const edge of viewport.querySelectorAll('.edge'))edge.setAttribute('stroke-width',(mode==='all'||mode==='resources'?0.8:1.5)/size);
 }
 function xmlSafeText(text){return text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uD800-\uDFFF\uFFFE\uFFFF]/gu,char=>'\\u'+char.codePointAt(0).toString(16).toUpperCase().padStart(4,'0'))}
@@ -95,17 +97,20 @@ function edgeElement(a,b,p,mode){
  edge.append(element('title',{},p));return edge
 }
 function completePositions(){
+ // Keep resource type clusters, then attach each literal near one source resource.
  const placed=new Map(),cells=new Map(),cellSize=20;
  function cell(x,y){return `${Math.floor(x/cellSize)},${Math.floor(y/cellSize)}`}
  function add(id,p){placed.set(id,p);const key=cell(p.x,p.y);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(p)}
  function free(p){const gx=Math.floor(p.x/cellSize),gy=Math.floor(p.y/cellSize);for(let x=gx-1;x<=gx+1;x++)for(let y=gy-1;y<=gy+1;y++)for(const other of cells.get(`${x},${y}`)||[])if(Math.hypot(p.x-other.x,p.y-other.y)<20)return false;return true}
  for(const n of nodes)if(n.kind!=='Literal')add(n.id,{x:n.x,y:n.y});
  const owners=new Map(),counts=new Map();
+ // A shared literal may have several sources; the first sorted edge chooses its display anchor.
  for(const [a,b] of edges)if(nodes[b].kind==='Literal'&&nodes[a].kind!=='Literal'&&!owners.has(b))owners.set(b,a);
  for(const n of nodes)if(n.kind==='Literal'){
   const owner=owners.get(n.id),anchor=placed.get(owner)||{x:n.x,y:n.y},index=counts.get(owner)||0;
   counts.set(owner,index+1);let point=null;
   for(let ring=0;ring<10&&!point;ring++)for(let slot=0;slot<24;slot++){
+   // Try close positions first; the grid check avoids overlapping nearby node markers.
    const angle=(index*2.399963229728653+slot*2*Math.PI/24),radius=22+ring*20;
    const candidate={x:anchor.x+Math.cos(angle)*radius,y:anchor.y+Math.sin(angle)*radius};
    if(free(candidate)){point=candidate;break}
@@ -118,6 +123,7 @@ function render(){
  const mode=$('mode').value;let ids;
  if(mode==='neighbors'&&selected!==null){ids=new Set([selected]);for(const i of adjacency[selected]){const [a,b,p]=edges[i];if(nodes[selected].kind==='Literal'||(nodes[a].kind!=='Literal'&&nodes[b].kind!=='Literal')){ids.add(a);ids.add(b)}}}
  else if(mode==='overview'||mode==='neighbors')ids=new Set(nodes.filter(n=>n.kind!=='Literal').sort((a,b)=>adjacency[b.id].length-adjacency[a.id].length||a.id-b.id).slice(0,60).map(n=>n.id));
+ // All resources hides literal nodes and edges; Complete graph retains every RDF triple.
  else ids=new Set(nodes.filter(n=>mode==='all'||n.kind!=='Literal').map(n=>n.id));
  if(!ids.size&&mode!=='all'&&mode!=='resources')ids=new Set(nodes.filter(n=>n.kind!=='Literal').sort((a,b)=>adjacency[b.id].length-adjacency[a.id].length||a.id-b.id).slice(0,60).map(n=>n.id));
  shown=nodes.filter(n=>ids.has(n.id));shownEdges=edges.filter(([a,b])=>ids.has(a)&&ids.has(b));
@@ -168,6 +174,7 @@ function sizeExport(clone){
  try{const box=clone.querySelector('#viewport').getBBox(),padding=20;clone.setAttribute('viewBox',`${box.x-padding} ${box.y-padding} ${box.width+padding*2} ${box.height+padding*2}`);clone.setAttribute('width',Math.ceil(box.width+padding*2));clone.setAttribute('height',Math.ceil(box.height+padding*2))}
  finally{clone.remove();host.remove()}
 }
+// Undo screen-size compensation before measuring an SVG without the viewport zoom transform.
 $('export').addEventListener('click',()=>{if(!shown.length)return;const clone=svg.cloneNode(true);clone.querySelector('#viewport').removeAttribute('transform');for(const group of clone.querySelectorAll('.node'))styleNode(group,1,shown.length>500?9:13,true);for(const edge of clone.querySelectorAll('.edge'))edge.setAttribute('stroke-width',$('mode').value==='all'||$('mode').value==='resources'?0.8:1.5);const style=element('style',{},'.edge{stroke:#b8c4d4;fill:none}text{font-family:system-ui,sans-serif;fill:#172033}');clone.prepend(style);sizeExport(clone);const desc=element('desc',{},`${shown.length} nodes and ${shownEdges.length} edges from ${data.title}`);clone.prepend(desc);const url=URL.createObjectURL(new Blob([xmlSafeText(new XMLSerializer().serializeToString(clone))],{type:'image/svg+xml'})),a=document.createElement('a');a.href=url;a.download='knowledge-graph-view.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 document.title=data.title;$('heading').textContent=data.title;
 $('summary').textContent=`${nodes.length.toLocaleString()} nodes · ${edges.length.toLocaleString()} relationships`;

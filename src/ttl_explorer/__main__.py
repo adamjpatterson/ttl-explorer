@@ -35,6 +35,7 @@ def graph_data(graph, title):
                           kind=kind, group=group, color=color))
     groups = sorted({node['group'] for node in nodes})
     populations = Counter(node['group'] for node in nodes)
+    # These deterministic type clusters seed the overview; they do not encode RDF distance.
     radius = max(1000, len(groups) * 55, 64 * math.sqrt(max(populations.values(), default=1)))
     counts = Counter()
     for node in nodes:
