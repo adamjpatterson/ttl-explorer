@@ -264,6 +264,8 @@ const zoomPosition = positions.get(Number(zoomNode.getAttribute('data-id')));
 const zoomStable = Math.abs(Number(zoomNode.querySelector('circle').getAttribute('r')) * 4 -
   zoomRadius * Math.max(1, priorScale)) < 0.01 &&
   Math.abs(Math.abs(Number(zoomNode.querySelector('text').getAttribute('x')) - zoomPosition.x) - 13 / 4) < 0.01;
+const zoomEdge = document.querySelector('#viewport .edge');
+const arrowStable = Math.abs(Number(zoomEdge.getAttribute('stroke-width')) * 4 - 1.5) < 0.01;
 const svgNode = zoomNode.cloneNode(true);
 styleNode(svgNode, 1, 13, true);
 const svgGeometryRestored = Math.abs(Number(svgNode.querySelector('circle').getAttribute('r')) -
@@ -271,7 +273,7 @@ const svgGeometryRestored = Math.abs(Number(svgNode.querySelector('circle').getA
   Math.abs(Math.abs(Number(svgNode.querySelector('text').getAttribute('x')) - zoomPosition.x) - 13) < 0.01;
 transform.k = priorScale; updateTransform();
 const passed = window.graphCounts.nodes === 4 && settingsPlaced && largerText &&
-  matchesOpened && matchesCollapsed && sidebarResized && layoutFits && literalNearOwner && zoomStable && svgGeometryRestored &&
+  matchesOpened && matchesCollapsed && sidebarResized && layoutFits && literalNearOwner && zoomStable && arrowStable && svgGeometryRestored &&
   settings.open && both && nameOnly && labelOnly &&
   document.getElementById('summary').textContent === '4 nodes · 3 relationships' &&
   document.querySelector('aside > #status') !== null &&
