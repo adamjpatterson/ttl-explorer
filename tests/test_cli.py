@@ -218,6 +218,12 @@ class ExplorerTests(unittest.TestCase):
         probe = '''<script>
 const searchBox = document.getElementById('search');
 const exportX = document.getElementById('export').getBoundingClientRect().x;
+const toolGroups = [...document.querySelectorAll('header .tool-group')];
+const controlsGrouped = toolGroups.length === 3 &&
+  toolGroups[0].contains(document.getElementById('back')) &&
+  toolGroups[1].contains(document.getElementById('zoomOut')) &&
+  toolGroups[2].contains(document.getElementById('mode')) &&
+  toolGroups[2].contains(document.getElementById('export'));
 const settings = document.getElementById('settings');
 const settingsPlaced = !settings.open && settings.previousElementSibling.id === 'help' &&
   settings.contains(document.getElementById('nodeText')) &&
@@ -272,7 +278,7 @@ const svgGeometryRestored = Math.abs(Number(svgNode.querySelector('circle').getA
   zoomRadius * Math.max(1, priorScale)) < 0.01 &&
   Math.abs(Math.abs(Number(svgNode.querySelector('text').getAttribute('x')) - zoomPosition.x) - 13) < 0.01;
 transform.k = priorScale; updateTransform();
-const passed = window.graphCounts.nodes === 4 && settingsPlaced && largerText &&
+const passed = window.graphCounts.nodes === 4 && controlsGrouped && settingsPlaced && largerText &&
   matchesOpened && matchesCollapsed && sidebarResized && layoutFits && literalNearOwner && zoomStable && arrowStable && svgGeometryRestored &&
   settings.open && both && nameOnly && labelOnly &&
   document.getElementById('summary').textContent === '4 nodes · 3 relationships' &&

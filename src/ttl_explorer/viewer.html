@@ -33,11 +33,12 @@ aside{min-width:0}
 .resize-handle:focus-visible{outline:2px solid #2563eb;outline-offset:-2px}
 #searchMatches{margin:8px 0 18px}
 #searchMatches summary{cursor:pointer;font-weight:600;font-size:14px}
+.tool-group{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 @media(max-width:800px){body{height:auto;display:block;overflow:auto}main{display:block;min-height:0;height:auto}.resize-handle{display:none}aside{overflow:visible}}
 </style>
 </head><body>
 <header><div><h1 id="heading">Semantic knowledge graph</h1><p id="summary">Loading graph…</p><div id="legend" class="legend"></div></div>
-<div class="tools"><button id="back" aria-label="Previous graph view" title="Previous graph view" disabled>← Back</button><button id="forward" aria-label="Next graph view" title="Next graph view" disabled>Forward →</button><label>View <select id="mode"><option value="overview">Overview</option><option value="neighbors">Selected neighborhood</option><option value="resources">All resources</option><option value="all">Complete graph</option></select></label><button id="fit">Fit</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="export">Export view as SVG</button></div></header>
+<div class="tools"><span class="tool-group"><button id="back" aria-label="Previous graph view" title="Previous graph view" disabled>← Back</button><button id="forward" aria-label="Next graph view" title="Next graph view" disabled>Forward →</button></span><span class="tool-group"><button id="fit">Fit</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button></span><span class="tool-group"><label>View <select id="mode"><option value="overview">Overview</option><option value="neighbors">Selected neighborhood</option><option value="resources">Resources only</option><option value="all">Complete RDF</option></select></label><button id="export">Export view as SVG</button></span></div></header>
 <main><section class="stage" aria-label="Interactive graph"><svg id="graph" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Semantic graph. Search the entity list to inspect nodes with a keyboard."><defs><marker id="arrow" viewBox="0 0 10 10" refX="17" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#94a3b8"/></marker></defs><g id="viewport"></g></svg><div class="hint">Scroll to zoom · Drag to pan · Click a node to explore its relationships</div></section><div id="resizeHandle" class="resize-handle" role="separator" aria-label="Resize details panel" aria-controls="sidebar" aria-orientation="vertical" aria-valuemin="280" aria-valuemax="700" aria-valuenow="360" tabindex="0"></div>
 <aside id="sidebar"><div id="status" role="status"></div><details id="help" class="help">
 <summary>Help</summary>
@@ -50,8 +51,8 @@ aside{min-width:0}
 <dl>
 <dt>Overview</dt><dd>Up to 60 resources with the most connections and the relationships between them.</dd>
 <dt>Selected neighborhood</dt><dd>The selected node and its directly connected resources. Selecting a node opens this view; selecting a literal shows its linked resources.</dd>
-<dt>All resources</dt><dd>Every nonliteral subject/object node and the relationships between those nodes.</dd>
-<dt>Complete graph</dt><dd>Every subject/object node, including literal values, with one directed edge per RDF triple. Literal nodes sit near a connected resource.</dd>
+<dt>Resources only</dt><dd>Every nonliteral subject/object node and the relationships between those nodes.</dd>
+<dt>Complete RDF</dt><dd>Every subject/object node, including literal values, with one directed edge per RDF triple. Literal nodes sit near a connected resource.</dd>
 </dl>
 <p>Node text controls whether the graph shows RDF names, human-readable labels, or both. The name is the prefixed RDF identifier when a prefix is available. Literal nodes use “Literal” as their name. Full values remain available in tooltips and the details panel.</p>
 <p>All exported triples are embedded in this file; views only change visibility. Colors group nodes by RDF type. Positions show grouping, not semantic distance; node size does not represent connection count.</p>
