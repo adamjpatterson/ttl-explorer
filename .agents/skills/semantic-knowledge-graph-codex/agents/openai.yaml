@@ -1,0 +1,4 @@
+interface:
+  display_name: "Semantic Knowledge Graph"
+  short_description: "Build connected RDF graphs and offline visualizations"
+  default_prompt: "Use $semantic-knowledge-graph-codex to construct a knowledge graph of my resource. Save it to KNOWLEDGE.ttl."

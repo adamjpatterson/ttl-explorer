@@ -1,0 +1,2 @@
+rdflib>=7.1,<8
+ttl-explorer>=0.1,<0.2
