@@ -15,7 +15,7 @@ pip install ttl-explorer
 
 This overview shows a knowledge graph of the Turtle Explorer repository itself. Select a node or search for a resource to inspect its relationships and RDF properties.
 
-![Overview of the Turtle Explorer knowledge graph](knowledge-graph-overview.png)
+![Overview of the Turtle Explorer knowledge graph](https://raw.githubusercontent.com/adamjpatterson/ttl-explorer/main/knowledge-graph-overview.png)
 
 The viewer shows each node's RDF name and human-readable label by default. Under **Display settings**, use **Node text** to show only names or only labels. The setting also applies to SVG exports.
 
