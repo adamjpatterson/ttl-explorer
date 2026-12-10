@@ -43,7 +43,7 @@ To open the graph in your default browser without writing an HTML file, use `--s
 ttl-explorer graph.ttl --serve
 ```
 
-Turtle Explorer serves the viewer from memory on localhost. Keep the command running while you explore, then press Ctrl+C to stop it. This mode also works with `--module-dir`.
+Turtle Explorer serves the viewer from memory on localhost. Keep the command running if you want to refresh or reopen the page, then press Ctrl+C to stop it. An already loaded tab keeps working after the server stops, but refreshing it requires starting the command again. This mode also works with `--module-dir`.
 
 ### Display a modular graph
 

@@ -90,6 +90,7 @@ def serve_html(html):
         print('Serving {} (Ctrl+C to stop)'.format(url), flush=True)
         webbrowser.open(url)
         try:
+            # Stay available for reloads; the loaded page itself runs independently.
             server.serve_forever()
         except KeyboardInterrupt:
             pass
