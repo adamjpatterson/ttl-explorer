@@ -223,7 +223,8 @@ const controlsGrouped = toolGroups.length === 3 &&
   toolGroups[0].contains(document.getElementById('back')) &&
   toolGroups[1].contains(document.getElementById('zoomOut')) &&
   toolGroups[2].contains(document.getElementById('mode')) &&
-  toolGroups[2].contains(document.getElementById('export'));
+  toolGroups[2].contains(document.getElementById('export')) &&
+  document.getElementById('mode').getAttribute('aria-label') === 'Graph view';
 const settings = document.getElementById('settings');
 const settingsPlaced = !settings.open && settings.previousElementSibling.id === 'help' &&
   settings.contains(document.getElementById('nodeText')) &&
