@@ -1,9 +1,9 @@
-# ttl-explorer
+# Turtle Explorer
 
 [![PyPI - Version](https://img.shields.io/pypi/v/ttl-explorer.svg)](https://pypi.org/project/ttl-explorer)
 [![PyPI - Python Version](https://img.shields.io/pypi/pyversions/ttl-explorer.svg)](https://pypi.org/project/ttl-explorer)
 
-Turn local Turtle RDF files into a self-contained HTML graph viewer. Open the generated file in a browser; it works offline, with no server required.
+Turtle Explorer turns local Turtle RDF files into a self-contained HTML graph viewer. Open the generated file in a browser; it works offline, with no server required.
 
 ## Installation
 
@@ -13,9 +13,9 @@ pip install ttl-explorer
 
 ## See the viewer
 
-This overview shows a knowledge graph of the ttl-explorer repository itself. Select a node or search for a resource to inspect its relationships and RDF properties.
+This overview shows a knowledge graph of the Turtle Explorer repository itself. Select a node or search for a resource to inspect its relationships and RDF properties.
 
-![Overview of the ttl-explorer knowledge graph](knowledge-graph-overview.png)
+![Overview of the Turtle Explorer knowledge graph](knowledge-graph-overview.png)
 
 ## Usage
 
