@@ -19,6 +19,7 @@ This package turns a local Turtle file into a self-contained HTML graph explorer
 - Update the Turtle knowledge graph only when the user requests or approves it; follow the installed skill's update and validation guidance.
 - When changing packaging, build a wheel and verify that it contains `ttl_explorer/viewer.html` and the console entry point.
 - Keep output local and offline. Preserve the default `INPUT.html` name, explicit `--open` browser launch, and protection against overwriting input or existing output without `--force`.
+- `--serve` opens an in-memory viewer on loopback and runs until Ctrl+C; it must not write HTML. Keep it opt-in so existing file-producing workflows continue to work.
 - `--module-dir` includes the input file plus direct-child `.ttl` files from a directory resolved beside the input. Do not recurse or silently include non-Turtle files. Protect every input from output aliases, including hard links.
 - Escape graph data when embedding it in HTML. Treat Turtle labels and identifiers as untrusted content.
 - Support the Python versions declared in `pyproject.toml`; avoid syntax and standard library APIs unavailable on Python 3.8.

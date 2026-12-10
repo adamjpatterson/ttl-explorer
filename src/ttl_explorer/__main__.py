@@ -4,9 +4,11 @@ import argparse
 import hashlib
 import json
 import math
+import secrets
 import sys
 import webbrowser
 from collections import Counter
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from importlib import resources
 from pathlib import Path
 
@@ -62,6 +64,38 @@ def render(graph, title):
     return template.replace('__GRAPH_DATA__', payload)
 
 
+def serve_html(html):
+    """Keep one rendered graph in memory and serve it only on loopback."""
+    content = html.encode('utf-8')
+    path = '/' + secrets.token_urlsafe(24)
+
+    class ViewerHandler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            if self.path != path:
+                self.send_error(404)
+                return
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(content)))
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('X-Content-Type-Options', 'nosniff')
+            self.end_headers()
+            self.wfile.write(content)
+
+        def log_message(self, format, *args):
+            pass
+
+    with HTTPServer(('127.0.0.1', 0), ViewerHandler) as server:
+        url = 'http://127.0.0.1:{}{}'.format(server.server_port, path)
+        print('Serving {} (Ctrl+C to stop)'.format(url), flush=True)
+        webbrowser.open(url)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('input', type=Path, help='Local Turtle (.ttl) file')
@@ -70,9 +104,13 @@ def main(argv=None):
     parser.add_argument('-o', '--output', type=Path, help='HTML output path (default: INPUT.html)')
     parser.add_argument('--open', action='store_true', help='Open the generated file in the default browser')
     parser.add_argument('--force', action='store_true', help='Replace an existing HTML output')
+    parser.add_argument('--serve', action='store_true',
+                        help='Open an in-memory viewer on localhost until Ctrl+C; do not write HTML')
     args = parser.parse_args(argv)
+    if args.serve and (args.output is not None or args.force or args.open):
+        parser.error('--serve cannot be combined with --output, --force, or --open')
     source = args.input.expanduser()
-    output = (args.output or source.with_suffix('.html')).expanduser()
+    output = None if args.serve else (args.output or source.with_suffix('.html')).expanduser()
     try:
         if not source.is_file():
             raise ValueError('Input is not a local file: {}'.format(source))
@@ -89,14 +127,17 @@ def main(argv=None):
             if not modules:
                 raise ValueError('Module directory contains no .ttl files: {}'.format(module_dir))
             sources.extend(modules)
-        for input_path in sources:
-            if input_path.resolve() == output.resolve() or (
-                    output.exists() and output.samefile(input_path)):
-                raise ValueError('Output would overwrite an input file: {}'.format(input_path))
+        if output is not None:
+            for input_path in sources:
+                if input_path.resolve() == output.resolve() or (
+                        output.exists() and output.samefile(input_path)):
+                    raise ValueError('Output would overwrite an input file: {}'.format(input_path))
         graph = load_graphs(sources)
         if not graph:
             raise ValueError('Graph is empty')
         html = render(graph, source.stem)
+        if output is None:
+            return serve_html(html)
         with output.open('w' if args.force else 'x', encoding='utf-8') as stream:
             stream.write(html)
     except (OSError, ValueError, SyntaxError) as exc:

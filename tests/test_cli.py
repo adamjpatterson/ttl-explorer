@@ -3,12 +3,18 @@
 import json
 import os
 import re
+import select
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
+from urllib.error import HTTPError
+from urllib.parse import urlsplit
+from urllib.request import urlopen
 from unittest.mock import patch
 
 from ttl_explorer.__main__ import main
@@ -204,6 +210,61 @@ class ExplorerTests(unittest.TestCase):
         with patch('ttl_explorer.__main__.webbrowser.open') as browser:
             self.assertEqual(main([str(self.source), '--open']), 0)
         browser.assert_called_once_with(self.source.with_suffix('.html').as_uri())
+
+    @unittest.skipIf(os.name == 'nt', 'SIGINT process test requires POSIX')
+    def test_serve_opens_in_memory_viewer_and_stops_on_interrupt(self):
+        env = os.environ.copy()
+        env['PYTHONPATH'] = str(Path(__file__).resolve().parents[1] / 'src')
+        browser = self.root / 'capture-browser'
+        browser.write_text('#!/bin/sh\nprintf "%s" "$1" > "$CAPTURE_BROWSER_URL"\n',
+                           encoding='utf-8')
+        browser.chmod(0o755)
+        browser_url = self.root / 'browser-url'
+        env['BROWSER'] = str(browser)
+        env['CAPTURE_BROWSER_URL'] = str(browser_url)
+        process = subprocess.Popen(
+            [sys.executable, '-m', 'ttl_explorer', str(self.source), '--serve'],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env,
+        )
+        try:
+            ready, _, _ = select.select([process.stdout], [], [], 10)
+            self.assertTrue(ready, 'Server did not report its URL')
+            line = process.stdout.readline().strip()
+            self.assertTrue(line.startswith('Serving http://127.0.0.1:'), line)
+            url = line.split(' ')[1]
+            deadline = time.monotonic() + 5
+            while not browser_url.exists() and time.monotonic() < deadline:
+                time.sleep(0.01)
+            self.assertTrue(browser_url.exists(), 'Default browser was not launched')
+            self.assertEqual(browser_url.read_text(encoding='utf-8'), url)
+            with urlopen(url, timeout=5) as response:
+                html = response.read().decode('utf-8')
+                self.assertEqual(response.headers['Content-Type'], 'text/html; charset=utf-8')
+            self.assertIn('Alice', html)
+            address = urlsplit(url)
+            with self.assertRaises(HTTPError) as error:
+                urlopen('http://{}/'.format(address.netloc), timeout=5)
+            self.assertEqual(error.exception.code, 404)
+            self.assertFalse(self.source.with_suffix('.html').exists())
+            process.send_signal(signal.SIGINT)
+            self.assertEqual(process.wait(timeout=5), 0)
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                process.wait(timeout=5)
+            process.stdout.close()
+            process.stderr.close()
+
+    def test_serve_rejects_file_output_options(self):
+        for option in ('--open', '--force', '--output'):
+            with self.subTest(option=option):
+                args = [self.source, '--serve', option]
+                if option == '--output':
+                    args.append(self.root / 'other.html')
+                result = self.run_module(*args)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn('cannot be combined', result.stderr)
+                self.assertFalse(self.source.with_suffix('.html').exists())
 
     def test_unexpected_error_is_not_hidden(self):
         with patch('ttl_explorer.__main__.render', side_effect=RuntimeError('internal bug')):

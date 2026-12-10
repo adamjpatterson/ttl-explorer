@@ -37,6 +37,14 @@ ttl-explorer graph.ttl
 
 This writes `graph.html` beside the input file. Open it in a browser to explore the graph. You can also run `python -m ttl_explorer graph.ttl` with a specific Python environment.
 
+To open the graph in your default browser without writing an HTML file, use `--serve`:
+
+```console
+ttl-explorer graph.ttl --serve
+```
+
+Turtle Explorer serves the viewer from memory on localhost. Keep the command running while you explore, then press Ctrl+C to stop it. This mode also works with `--module-dir`.
+
 ### Display a modular graph
 
 Combine `KNOWLEDGE.ttl` with the `.ttl` files directly inside `.knowledge`:
@@ -57,6 +65,7 @@ The installed `ttl-explorer` command and `python -m ttl_explorer` accept the sam
 | `--module-dir DIRECTORY`   | Include `.ttl` files directly inside this directory. Relative paths are resolved beside the input file. |
 | `-o PATH`, `--output PATH` | Write the viewer to `PATH` instead of `INPUT.html` beside the input.                                    |
 | `--open`                   | Open the generated HTML in the default browser.                                                         |
+| `--serve`                  | Open an in-memory viewer on localhost until Ctrl+C, without writing HTML.                               |
 | `--force`                  | Replace an existing output file.                                                                        |
 | `-h`, `--help`             | Show command help.                                                                                      |
 
