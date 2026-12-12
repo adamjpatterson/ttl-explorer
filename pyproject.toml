@@ -37,9 +37,9 @@ packages = ["src/ttl_explorer"]
 "src/ttl_explorer/viewer.html" = "ttl_explorer/viewer.html"
 
 [project.urls]
-Documentation = "https://github.com/Adam Patterson/ttl-explorer#readme"
-Issues = "https://github.com/Adam Patterson/ttl-explorer/issues"
-Source = "https://github.com/Adam Patterson/ttl-explorer"
+Documentation = "https://github.com/adamjpatterson/ttl-explorer#readme"
+Issues = "https://github.com/adamjpatterson/ttl-explorer/issues"
+Source = "https://github.com/adamjpatterson/ttl-explorer"
 
 [tool.hatch.version]
 path = "src/ttl_explorer/__about__.py"
