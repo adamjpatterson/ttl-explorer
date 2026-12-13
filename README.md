@@ -3,7 +3,7 @@
 [![PyPI - Version](https://img.shields.io/pypi/v/ttl-explorer.svg)](https://pypi.org/project/ttl-explorer)
 [![PyPI - Python Version](https://img.shields.io/pypi/pyversions/ttl-explorer.svg)](https://pypi.org/project/ttl-explorer)
 
-Turtle Explorer turns local Turtle RDF files into a self-contained HTML graph viewer. Open the generated file in a browser; it works offline, with no server required.
+Turtle Explorer turns local Turtle RDF files into an interactive graph viewer. Save a self-contained HTML file, or open the graph in your browser using a bundled local server.
 
 ## Installation
 
@@ -53,7 +53,7 @@ Combine `graph.ttl` with the `.ttl` files directly inside a `modules` directory:
 ttl-explorer graph.ttl --module-dir modules
 ```
 
-The input file is always included. Relative module paths are resolved beside it. The command reads `.ttl` files directly inside the directory, without searching subdirectories. Resources with the same RDF identifier are merged across files; blank nodes stay local to their files. An empty or missing module directory produces an error.
+The input file is always included. Relative module paths are resolved beside it. The command reads `.ttl` files directly inside the directory, without searching subdirectories. Resources with the same RDF identifier are merged across files. An empty or missing module directory produces an error.
 
 ### Command options
 
