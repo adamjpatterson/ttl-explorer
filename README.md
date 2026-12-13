@@ -47,11 +47,13 @@ Turtle Explorer serves the viewer from memory on localhost. Keep the command run
 
 ### Display a modular graph
 
-Combine `KNOWLEDGE.ttl` with the `.ttl` files directly inside `.knowledge`:
+Combine `graph.ttl` with the `.ttl` files directly inside a `modules` directory:
 
 ```console
-ttl-explorer KNOWLEDGE.ttl --module-dir .knowledge
+ttl-explorer graph.ttl --module-dir modules
 ```
+
+The names are your choice: this repository uses `KNOWLEDGE.ttl` and `.knowledge`, but Turtle Explorer does not require them.
 
 The input file is always included. Relative module paths are resolved beside it. The command reads `.ttl` files directly inside the directory, without searching subdirectories. Resources with the same RDF identifier are merged across files; blank nodes stay local to their files. An empty or missing module directory produces an error.
 
