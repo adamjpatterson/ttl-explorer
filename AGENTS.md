@@ -9,7 +9,7 @@ This package turns a local Turtle file into a self-contained HTML graph explorer
 - `src/ttl_explorer/viewer.html` is the offline browser viewer. Keep it self-contained; generated files must work from `file://` without a server or network connection.
 - `tests/test_cli.py` covers the command and its generated artifact.
 - `pyproject.toml` declares the `ttl-explorer` console command and includes the HTML asset in wheels.
-- `KNOWLEDGE.ttl` and `.knowledge/` describe the repository; `KNOWLEDGE.html` is a generated viewer for that graph. The installed graph skill lives in `.agents/skills/semantic-knowledge-graph-codex/`.
+- `KNOWLEDGE.ttl` and `.knowledge/` describe the repository; `KNOWLEDGE.html` is a generated viewer for that graph. The installed graph skill lives in `.agents/skills/emergent-ontology-codex/`.
 
 ## Workflow
 

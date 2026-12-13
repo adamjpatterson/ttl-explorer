@@ -1,0 +1,4 @@
+interface:
+  display_name: "Emergent Ontology"
+  short_description: "Build knowledge graphs with emergent ontologies"
+  default_prompt: "Use $emergent-ontology-codex to construct a knowledge graph of my resource. Save it to KNOWLEDGE.ttl."

@@ -1,14 +1,14 @@
 ---
-name: semantic-knowledge-graph-codex
-description: Build source-grounded, connected semantic knowledge graphs in single or modular form from books, directories, documentation, or other supplied resources in Turtle, and validate or export RDF graphs to an offline HTML viewer with SVG download. Use when asked to construct, update, or visualize a semantic knowledge graph.
+name: emergent-ontology-codex
+description: Build source-grounded, connected knowledge graphs with emergent ontologies in single or modular form from books, directories, documentation, or other supplied resources in Turtle, and validate or export RDF graphs to an offline HTML viewer with SVG download. Use when asked to construct, update, or visualize a knowledge graph or emergent ontology.
 license: MIT
 compatibility: Python 3.10+ and RDFLib are required for validation and visualization.
 metadata:
   author: Adam Patterson
-  version: "0.10.0"
+  version: "0.11.1"
 ---
 
-# Semantic Knowledge Graph
+# Emergent Ontology
 
 ## Create the graph
 

@@ -50,7 +50,8 @@ Link the catalog and module directory and report the files checked.
 ## Load and visualize
 
 Read the catalog first. Select modules relevant to the task and read their declared
-dependencies as needed. Follow source links for supporting detail.
+definition dependencies before the modules themselves. Treat mutually dependent
+modules as a group. Follow source links for supporting detail.
 
 Visualization remains a separate task with the usual visualization prompt. When
 the supplied path is a catalog, pass the directory containing its module files with

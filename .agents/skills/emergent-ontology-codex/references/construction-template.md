@@ -21,6 +21,9 @@ Let properties emerge from the relationships they express.
 
 After the graph’s vocabulary emerges, describe its introduced classes and properties
 in the same Turtle file using RDF Schema, making their intended meanings explicit.
+Place these definitions after the prefixes and before resource descriptions and
+relationships. Introduce foundational concepts first where practical, without
+forcing cyclic dependencies into a strict order or fragmenting descriptions.
 
 ## Source representation
 

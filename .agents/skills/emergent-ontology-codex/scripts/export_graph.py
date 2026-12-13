@@ -17,6 +17,7 @@ def main(argv=None):
     parser.add_argument('--stem', help='Output filename stem')
     parser.add_argument('--force', action='store_true', help='Replace existing HTML output')
     args = parser.parse_args(argv)
+    args.output_dir = args.output_dir.expanduser()
     stem = args.stem or re.sub(r'[^A-Za-z0-9._-]+', '-', args.input.stem).strip('.-') or 'knowledge-graph'
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', stem):
         parser.error('stem must be a filename without directory separators')
