@@ -53,8 +53,6 @@ Combine `graph.ttl` with the `.ttl` files directly inside a `modules` directory:
 ttl-explorer graph.ttl --module-dir modules
 ```
 
-The names are your choice: this repository uses `KNOWLEDGE.ttl` and `.knowledge`, but Turtle Explorer does not require them.
-
 The input file is always included. Relative module paths are resolved beside it. The command reads `.ttl` files directly inside the directory, without searching subdirectories. Resources with the same RDF identifier are merged across files; blank nodes stay local to their files. An empty or missing module directory produces an error.
 
 ### Command options
