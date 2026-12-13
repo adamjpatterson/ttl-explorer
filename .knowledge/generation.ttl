@@ -3,9 +3,9 @@
 @prefix dct: <http://purl.org/dc/terms/> .
 
 kg:Command a kg:Component ; rdfs:label "ttl-explorer command" ;
-    rdfs:comment "The module and console entry point accept a Turtle input, optional module directory, output path, --force, and --open." ;
+    rdfs:comment "The module and console entry point accept a Turtle input, optional module directory, file-output options, and an opt-in --serve mode." ;
     dct:source <../src/ttl_explorer/__main__.py>, <../pyproject.toml>, <../README.md> ;
-    kg:uses kg:GraphUnion ; kg:provides kg:GenerateHTML, kg:BrowserLaunch ;
+    kg:uses kg:GraphUnion ; kg:provides kg:GenerateHTML, kg:BrowserLaunch, kg:ServeViewer ;
     kg:constrainedBy kg:OutputProtection .
 kg:GenerateHTML a kg:Workflow ; rdfs:label "Generate a graph explorer" ;
     rdfs:comment "Convert RDF subjects and objects to node data, render a self-contained HTML file, and print its path." ;
@@ -21,7 +21,7 @@ kg:ViewerTemplate a kg:Component ; rdfs:label "Offline viewer template" ;
     dct:source <../src/ttl_explorer/viewer.html>, <../pyproject.toml> ;
     kg:uses kg:GraphData .
 kg:HTMLArtifact a kg:Artifact ; rdfs:label "Self-contained HTML view" ;
-    rdfs:comment "The default file is INPUT.html beside the input; it works from file:// without a server." ;
+    rdfs:comment "Rendered HTML is self-contained; the default writes INPUT.html beside the input, while --serve keeps it in memory." ;
     dct:source <../src/ttl_explorer/__main__.py>, <../README.md> ;
     kg:uses kg:GraphData ; kg:enables kg:ExploreGraph .
 kg:SafeEmbedding a kg:Constraint ; rdfs:label "Escape graph data in HTML" ;
@@ -34,3 +34,12 @@ kg:BrowserLaunch a kg:Workflow ; rdfs:label "Open generated view" ;
     rdfs:comment "--open explicitly asks the default browser to open the generated file URI." ;
     dct:source <../src/ttl_explorer/__main__.py>, <../tests/test_cli.py> ;
     kg:uses kg:HTMLArtifact ; kg:implements kg:Command .
+kg:ServeViewer a kg:Workflow ; rdfs:label "Serve graph in memory" ;
+    rdfs:comment "--serve opens the rendered graph in the default browser at a local URL and keeps it available for reloads until Ctrl+C." ;
+    dct:source <../src/ttl_explorer/__main__.py>, <../README.md>, <../tests/test_cli.py> ;
+    kg:uses kg:HTMLArtifact, kg:LoopbackServer ; kg:implements kg:Command ;
+    kg:enables kg:ExploreGraph ; kg:constrainedBy kg:ServeModeConstraint .
+kg:LoopbackServer a kg:Component ; rdfs:label "Local in-memory server" ;
+    rdfs:comment "Serves the rendered HTML from memory on 127.0.0.1 using an available port and a random URL path." ;
+    dct:source <../src/ttl_explorer/__main__.py> ;
+    kg:uses kg:HTMLArtifact ; kg:provides kg:ServeViewer .

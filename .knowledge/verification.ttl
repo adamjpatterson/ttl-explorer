@@ -3,7 +3,7 @@
 @prefix dct: <http://purl.org/dc/terms/> .
 
 kg:Package a kg:Artifact ; rdfs:label "Installable ttl-explorer package" ;
-    rdfs:comment "The wheel includes the Python module, viewer asset, and ttl-explorer console entry point." ;
+    rdfs:comment "The wheel includes the Python module, viewer asset, and console entry point; metadata links to the canonical GitHub source, documentation, and issues." ;
     dct:source <../pyproject.toml>, <../AGENTS.md> ;
     kg:provides kg:Command, kg:ViewerTemplate ; kg:requires kg:RDFLib .
 kg:RDFLib a kg:Dependency ; rdfs:label "RDFLib runtime dependency" ;
@@ -13,12 +13,15 @@ kg:PythonSupport a kg:Constraint ; rdfs:label "Python compatibility" ;
     rdfs:comment "Package metadata requires Python 3.8 or newer; implementation must avoid newer-only APIs." ;
     dct:source <../pyproject.toml>, <../AGENTS.md> .
 kg:OfflineContract a kg:Constraint ; rdfs:label "Self-contained offline output" ;
-    rdfs:comment "Generated HTML works from file:// without a server, CDN, or network dependency." ;
-    dct:source <../src/ttl_explorer/viewer.html>, <../AGENTS.md> .
+    rdfs:comment "Generated HTML works from file:// without a server or network dependency; --serve uses only local loopback." ;
+    dct:source <../src/ttl_explorer/viewer.html>, <../src/ttl_explorer/__main__.py>, <../AGENTS.md> .
+kg:ServeModeConstraint a kg:Constraint ; rdfs:label "Opt-in server mode" ;
+    rdfs:comment "--serve writes no HTML file and cannot be combined with --output, --force, or --open; stopping the server does not stop an already loaded page." ;
+    dct:source <../src/ttl_explorer/__main__.py>, <../tests/test_cli.py>, <../README.md> .
 kg:TestSuite a kg:Workflow ; rdfs:label "Command and artifact tests" ;
-    rdfs:comment "The unittest suite exercises CLI output, module union, literal identity, file protection, escaping, disconnected graphs, and browser behavior when Chrome is available." ;
+    rdfs:comment "The unittest suite exercises file output, module union, literal identity, protection and escaping, browser behavior, and the in-memory server lifecycle." ;
     dct:source <../tests/test_cli.py>, <../AGENTS.md> ;
-    kg:checks kg:Command, kg:GraphUnion, kg:OutputProtection, kg:SafeEmbedding, kg:Viewer ;
+    kg:checks kg:Command, kg:GraphUnion, kg:OutputProtection, kg:SafeEmbedding, kg:Viewer, kg:ServeViewer, kg:ServeModeConstraint ;
     kg:constrainedBy kg:PythonSupport .
 kg:PackagingCheck a kg:Workflow ; rdfs:label "Build and inspect a wheel" ;
     rdfs:comment "After packaging changes, verify that the wheel contains the viewer asset and console entry point." ;

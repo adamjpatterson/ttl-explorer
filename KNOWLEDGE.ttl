@@ -22,9 +22,9 @@ cat:Loading a cat:Graph ;
 
 cat:Generation a cat:Graph ;
     rdfs:label "CLI and HTML generation" ;
-    rdfs:comment "Command options, graph conversion, safe embedding, output protection, and browser launch." ;
+    rdfs:comment "Command options, graph conversion, safe embedding, file output, browser launch, and in-memory localhost serving." ;
     cat:file <.knowledge/generation.ttl> ;
-    cat:subject kg:Command, kg:GraphData, kg:HTMLArtifact, kg:OutputProtection ;
+    cat:subject kg:Command, kg:GraphData, kg:HTMLArtifact, kg:OutputProtection, kg:ServeViewer, kg:LoopbackServer ;
     cat:dependsOn cat:Vocabulary, cat:Loading ;
     cat:relatedTo cat:Interaction, cat:Verification .
 
@@ -38,9 +38,9 @@ cat:Interaction a cat:Graph ;
 
 cat:Verification a cat:Graph ;
     rdfs:label "Packaging and verification" ;
-    rdfs:comment "Runtime requirements, wheel contents, offline behavior, and command and browser tests." ;
+    rdfs:comment "Runtime requirements, package metadata, offline behavior, server constraints, and command and browser tests." ;
     cat:file <.knowledge/verification.ttl> ;
-    cat:subject kg:Package, kg:TestSuite, kg:OfflineContract ;
+    cat:subject kg:Package, kg:TestSuite, kg:OfflineContract, kg:ServeModeConstraint ;
     cat:dependsOn cat:Vocabulary, cat:Generation, cat:Interaction ;
     cat:relatedTo cat:Loading .
 
