@@ -3,7 +3,7 @@
 [![PyPI - Version](https://img.shields.io/pypi/v/ttl-explorer.svg)](https://pypi.org/project/ttl-explorer)
 [![PyPI - Python Version](https://img.shields.io/pypi/pyversions/ttl-explorer.svg)](https://pypi.org/project/ttl-explorer)
 
-Turtle Explorer turns local Turtle RDF files into an interactive graph viewer. Save a self-contained HTML file, or open the graph in your browser using a bundled local server.
+Turtle Explorer turns local Turtle RDF files into an interactive graph viewer. Save a self-contained HTML file, or open the graph in your browser using the bundled local server.
 
 ## Installation
 
