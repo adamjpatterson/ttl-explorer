@@ -24,3 +24,6 @@ This package turns a local Turtle file into a self-contained HTML graph explorer
 - Escape graph data when embedding it in HTML. Treat Turtle labels and identifiers as untrusted content.
 - Support the Python versions declared in `pyproject.toml`; avoid syntax and standard library APIs unavailable on Python 3.8.
 - Add `Co-authored-by: Codex <noreply@openai.com>` to commits involving Codex, matching the repository's commit history.
+
+Keep the title and toolbar in a wrapping header-top row, with the type legend
+in a separate full-width row below. Large legends must not push the toolbar down.
