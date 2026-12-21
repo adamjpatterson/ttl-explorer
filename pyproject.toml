@@ -27,6 +27,9 @@ classifiers = [
 ]
 dependencies = ["rdflib>=6.0"]
 
+[project.optional-dependencies]
+browser-tests = ["playwright>=1.40,<2"]
+
 [project.scripts]
 ttl-explorer = "ttl_explorer.__main__:main"
 

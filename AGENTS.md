@@ -15,6 +15,7 @@ This package turns a local Turtle file into a self-contained HTML graph explorer
 
 - Use `python -m ttl_explorer graph.ttl` or `ttl-explorer graph.ttl` for a manual check. Python module names use underscores.
 - Run `PYTHONPATH=src python -m unittest discover -s tests -v` after changing code or the viewer.
+- For viewer interaction or layout changes, also run the optional browser suite described in `tests/README.md`.
 - For a local graph viewer, run `PYTHONPATH=src python -m ttl_explorer KNOWLEDGE.ttl --module-dir .knowledge -o KNOWLEDGE.html`; the generated HTML is ignored by Git.
 - Update the Turtle knowledge graph only when the user requests or approves it; follow the installed skill's update and validation guidance.
 - When changing packaging, build a wheel and verify that it contains `ttl_explorer/viewer.html` and the console entry point.
