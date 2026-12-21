@@ -19,6 +19,13 @@ This overview shows a knowledge graph of the Turtle Explorer repository itself. 
 
 The viewer shows each node's RDF name and human-readable label by default. Under **Display settings**, use **Node text** to show only names or only labels. The setting also applies to SVG exports.
 
+Click a type in the legend to hide or show its nodes; **Show all** restores them.
+Nodes with multiple types remain visible while any type is enabled. Filtering
+hides incident edges, but keeps relationships between visible nodes even when
+their property nodes are hidden. Search and RDF facts still include hidden
+resources. Filters stay in the view URL across navigation and reloads, and SVG
+exports include only the visible view.
+
 Use **Back** and **Forward**, or your browser's navigation buttons, to revisit graph views after selecting nodes or changing view settings.
 
 On a desktop screen, drag the divider beside the details panel to resize it, or focus the divider and use the arrow keys.
