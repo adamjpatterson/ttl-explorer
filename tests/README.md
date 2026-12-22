@@ -26,7 +26,8 @@ setting `TTL_EXPLORER_BROWSER_EXECUTABLE` to its executable path.
 The browser checks open generated HTML through `file://` with networking disabled.
 They cover type filters, keyboard activation, navigation and reload, recovery from
 an empty view, SVG downloads, and toolbar placement with a large legend at several
-window widths. Each test uses a fresh browser context. JavaScript errors and
-attempted HTTP requests fail the tests.
+window widths. Hidden-iframe checks cover deferred fitting and preservation of
+pan and zoom across visibility changes and resizing. Each test uses a fresh
+browser context. JavaScript errors and attempted HTTP requests fail the tests.
 
 Playwright is a development extra; normal installations do not require it.

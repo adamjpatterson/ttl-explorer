@@ -171,3 +171,39 @@ class BrowserTests(unittest.TestCase):
                         positions[width] = bounds['top']
                     else:
                         self.assertEqual(bounds['top'], positions[width])
+
+    def test_hidden_viewer_defers_fit_and_preserves_pan_zoom(self):
+        wrapper = self.directory / 'hidden.html'
+        wrapper.write_text('<iframe src="short.html" style="display:none;width:1000px;height:800px"></iframe>',
+                           encoding='utf-8')
+        self.page.goto(wrapper.as_uri())
+        frame = self.page.frames[1]
+        frame.wait_for_selector('#viewport .node', state='attached')
+        self.assertTrue(frame.evaluate('pendingFit'))
+        self.assertEqual(frame.evaluate('transform'), {'x': 0, 'y': 0, 'k': 1})
+        self.page.locator('iframe').evaluate("node => node.style.display='block'")
+        frame.wait_for_function('!pendingFit && lastViewportSize.width > 0')
+        frame.locator('#zoomIn').click()
+        canvas = frame.locator('#graph').bounding_box()
+        x, y = canvas['x'] + canvas['width']/2, canvas['y'] + canvas['height']/2
+        self.page.mouse.move(x, y)
+        self.page.mouse.down()
+        self.page.mouse.move(x+60, y+40)
+        self.page.mouse.up()
+        before = frame.evaluate('({...transform})')
+        for _ in range(3):
+            self.page.locator('iframe').evaluate("node => node.style.display='none'")
+            frame.wait_for_function("document.getElementById('graph').getBoundingClientRect().width===0")
+            self.page.locator('iframe').evaluate("node => node.style.display='block'")
+            frame.wait_for_function("document.getElementById('graph').getBoundingClientRect().width>0")
+            self.assertEqual(frame.evaluate('transform'), before)
+        old_size = frame.evaluate('({...lastViewportSize})')
+        self.page.locator('iframe').evaluate("node => {node.style.display='none';node.style.width='1200px'}")
+        self.page.locator('iframe').evaluate("node => node.style.display='block'")
+        frame.wait_for_function('lastViewportSize.width > '+str(old_size['width']))
+        after = frame.evaluate('({...transform})')
+        new_size = frame.evaluate('({...lastViewportSize})')
+        self.assertEqual(after['k'], before['k'])
+        for axis, size in [('x', 'width'), ('y', 'height')]:
+            self.assertAlmostEqual((old_size[size]/2-before[axis])/before['k'],
+                                   (new_size[size]/2-after[axis])/after['k'])

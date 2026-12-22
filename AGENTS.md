@@ -28,3 +28,7 @@ This package turns a local Turtle file into a self-contained HTML graph explorer
 
 Keep the title and toolbar in a wrapping header-top row, with the type legend
 in a separate full-width row below. Large legends must not push the toolbar down.
+
+Hidden viewers have no usable viewport dimensions. Defer fitting until visible;
+preserve zoom and the graph point at the viewport center across hide/show and
+resizing. Cover these cases in the optional browser suite when changing layout.
